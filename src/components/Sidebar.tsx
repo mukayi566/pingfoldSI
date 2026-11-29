@@ -4,7 +4,7 @@
 // ============================================================
 import {
   Search, Briefcase, Clock, Settings, LogOut, ChevronLeft, ChevronRight,
-  Building2, X, Globe, Check,
+  Building2, X, Globe, Check, MessageCircle, Handshake,
 } from 'lucide-react';
 import { Logo } from './Logo';
 import { useApp } from '../store/AppContext';
@@ -27,12 +27,16 @@ export function Sidebar() {
     closeMobile();
   };
 
+  const totalUnread = state.chatThreads.reduce((acc, thread) => acc + thread.unreadCount, 0);
+
   const navSections = [
     {
       key: 'discover',
       title: 'Discover',
       items: [
         { id: 'home' as AppModule, label: 'Opportunities', icon: <Search /> },
+        { id: 'collaborations' as AppModule, label: 'Collaborations', icon: <Handshake /> },
+        { id: 'messages' as AppModule, label: 'Messages', icon: <MessageCircle />, badge: totalUnread },
       ],
     },
     {
@@ -108,7 +112,14 @@ export function Sidebar() {
                     id={`sidebar-nav-${item.id}`}
                   >
                     {item.icon}
-                    {!collapsed && item.label}
+                    {!collapsed && (
+                      <span style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <span>{item.label}</span>
+                        {'badge' in item && typeof item.badge === 'number' && item.badge > 0 && (
+                          <span className="chat-unread-badge">{item.badge}</span>
+                        )}
+                      </span>
+                    )}
                   </button>
                 );
               })}

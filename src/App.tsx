@@ -7,6 +7,8 @@ import { LanguageProvider, useTranslation } from './i18n/LanguageContext';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { HomeScreen } from './pages/HomeScreen';
+import { ChatPage } from './pages/ChatPage';
+import { CollaborationsPage } from './pages/CollaborationsPage';
 import { ShieldPage } from './pages/ShieldPage';
 import { PayPage } from './pages/PayPage';
 import { BusinessPage } from './pages/BusinessPage';
@@ -44,8 +46,10 @@ function PageRouter() {
 
   return (
     <div className="page-content">
-      {module === 'home'       && <HomeScreen />}
-      {module === 'shield'     && <ShieldPage />}
+      {module === 'home'           && <HomeScreen />}
+      {module === 'collaborations' && <CollaborationsPage />}
+      {module === 'messages'       && <ChatPage />}
+      {module === 'shield'         && <ShieldPage />}
       {module === 'pay'        && <PayPage />}
       {module === 'business'   && <BusinessPage />}
       {module === 'connectors' && <ConnectorsPage />}

@@ -2,18 +2,27 @@
 // PingFold – Opportunity Platform Home Screen
 // Chat-first: animated pill input, greeting, result cards,
 // piece jobs (cleaning, laundry, etc.), quick filters & sign up
+// Youth features: service posts, micro-courses, tag along
 // ============================================================
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Send, Mic, MicOff, Search, Briefcase, FileText, Zap, Sparkles, UserPlus } from 'lucide-react';
+import { Send, Mic, MicOff, Search, Briefcase, FileText, Zap, Sparkles, UserPlus, BookOpen, Users, PlusCircle, MessageCircle } from 'lucide-react';
 import { Logo } from '../components/Logo';
 import { OpportunityCard } from '../components/OpportunityCard';
 import { SignUpModal } from '../components/SignUpModal';
+import { ServicePostCard } from '../components/ServicePostCard';
+import { MicroCourseSheet } from '../components/MicroCourseSheet';
+import { PostServiceModal } from '../components/PostServiceModal';
+import { TagAlongModal } from '../components/TagAlongModal';
+import { useApp } from '../store/AppContext';
 import { useTranslation } from '../i18n/LanguageContext';
 import {
-  searchOpportunities,
   EXAMPLE_PROMPTS,
   type Opportunity,
 } from '../data/opportunitiesData';
+import {
+  ILLUSTRATIVE_SERVICE_POSTS,
+} from '../data/microCoursesData';
+import { routeAiQuery, type AiActionTarget, type AiChatResponse } from '../utils/aiRouter';
 
 // ── Typing indicator ──────────────────────────────────────────
 function TypingIndicator() {
@@ -117,14 +126,20 @@ type Phase =
 // ── Main component ────────────────────────────────────────────
 export function HomeScreen() {
   const { t } = useTranslation();
+  const { navigateTo, dispatch } = useApp();
 
   const [phase, setPhase] = useState<Phase>('idle');
   const [query, setQuery] = useState('');
   const [followUp, setFollowUp] = useState('');
   const [results, setResults] = useState<Opportunity[]>([]);
+  const [aiResponse, setAiResponse] = useState<AiChatResponse | null>(null);
   const [currentQuery, setCurrentQuery] = useState('');
   const [filterType, setFilterType] = useState<string>('all');
   const [isSignUpOpen, setIsSignUpOpen] = useState(false);
+  const [isCourseOpen, setIsCourseOpen] = useState(false);
+  const [isPostServiceOpen, setIsPostServiceOpen] = useState(false);
+  const [isTagAlongOpen, setIsTagAlongOpen] = useState(false);
+  const [homeTab, setHomeTab] = useState<'search' | 'services'>('search');
 
   // Voice
   const [isListening, setIsListening] = useState(false);
@@ -148,7 +163,22 @@ export function HomeScreen() {
     }
   }, [phase]);
 
-  // ── Run search ──────────────────────────────────────────────
+  // ── Execute AI action (open any page or modal) ──────────────
+  const executeAiAction = useCallback((action: AiActionTarget) => {
+    if (action.type === 'navigate') {
+      navigateTo(action.module);
+    } else if (action.type === 'modal') {
+      if (action.modal === 'signup') setIsSignUpOpen(true);
+      else if (action.modal === 'courses') setIsCourseOpen(true);
+      else if (action.modal === 'post_service') setIsPostServiceOpen(true);
+      else if (action.modal === 'tag_along') setIsTagAlongOpen(true);
+    } else if (action.type === 'tab') {
+      setPhase('idle');
+      setHomeTab(action.tab);
+    }
+  }, [navigateTo]);
+
+  // ── Run AI chat / search ────────────────────────────────────
   const runSearch = useCallback((text: string) => {
     if (!text.trim()) return;
     const q = text.trim();
@@ -160,28 +190,30 @@ export function HomeScreen() {
     setTimeout(() => {
       setPhase('searching');
 
-      // Simulate AI search latency (~1.2s)
+      // Simulate AI thinking latency (~900ms)
       setTimeout(() => {
-        const found = searchOpportunities({ query: q });
-        setResults(found);
+        const res = routeAiQuery(q);
+        setAiResponse(res);
+        setResults(res.opportunities);
         setPhase('results');
-      }, 1200);
+      }, 900);
     }, 620);
   }, []);
 
-  // ── Follow-up search ────────────────────────────────────────
+  // ── Follow-up AI chat ───────────────────────────────────────
   const runFollowUp = useCallback((text: string) => {
     if (!text.trim()) return;
-    const combined = `${currentQuery} ${text.trim()}`;
-    setCurrentQuery(combined);
+    const nextQ = text.trim();
+    setCurrentQuery(nextQ);
     setFollowUp('');
     setPhase('searching');
     setTimeout(() => {
-      const found = searchOpportunities({ query: combined });
-      setResults(found);
+      const res = routeAiQuery(nextQ);
+      setAiResponse(res);
+      setResults(res.opportunities);
       setPhase('results');
-    }, 1100);
-  }, [currentQuery]);
+    }, 800);
+  }, []);
 
   // ── Voice ────────────────────────────────────────────────────
   const stopAudio = useCallback(() => {
@@ -250,8 +282,16 @@ export function HomeScreen() {
   if (phase === 'idle') {
     return (
       <div className="opp-idle-screen">
-        {/* Top bar CTA for Sign-up */}
-        <div className="opp-top-cta">
+        {/* Top bar CTA for Sign-up & Messages */}
+        <div className="opp-top-cta" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <button
+            onClick={() => navigateTo('messages')}
+            className="btn btn-secondary btn-sm"
+            style={{ borderRadius: 20, gap: 6, fontSize: '0.8rem' }}
+          >
+            <MessageCircle style={{ width: 14, height: 14, color: 'var(--pf-blue)' }} />
+            <span>Messages</span>
+          </button>
           <button
             onClick={() => setIsSignUpOpen(true)}
             className="btn btn-secondary btn-sm"
@@ -262,48 +302,110 @@ export function HomeScreen() {
           </button>
         </div>
 
+        {/* Home mode tabs */}
+        <div className="home-tab-row">
+          <button
+            className={`home-tab-btn ${homeTab === 'search' ? 'home-tab-btn--active' : ''}`}
+            onClick={() => setHomeTab('search')}
+          >
+            <Search style={{ width: 14, height: 14 }} /> Find Opportunities
+          </button>
+          <button
+            className={`home-tab-btn ${homeTab === 'services' ? 'home-tab-btn--active' : ''}`}
+            onClick={() => setHomeTab('services')}
+          >
+            <Users style={{ width: 14, height: 14 }} /> Browse Workers
+          </button>
+        </div>
+
         {/* Greeting */}
         <div className="opp-greeting-wrap">
           <Logo size="lg" />
           <h1 className="opp-greeting-title">{t.home.title}</h1>
-          <p className="opp-greeting-sub">
-            Find cleaning, laundry, domestic piece jobs, casual work, full-time roles, tenders and contracts across Zambia.
-          </p>
 
-          {/* Example prompt chips */}
-          <div className="opp-chips">
-            {EXAMPLE_PROMPTS.map((p, i) => (
-              <button
-                key={p.prompt}
-                className="opp-chip"
-                onClick={() => { setQuery(p.prompt); runSearch(p.prompt); }}
-                id={`opp-chip-${i}`}
-              >
-                {CHIP_ICONS[i % CHIP_ICONS.length]}
-                {p.label}
-              </button>
-            ))}
-          </div>
+          {homeTab === 'search' ? (
+            <>
+              <p className="opp-greeting-sub">
+                Find cleaning, laundry, domestic piece jobs, casual work, full-time roles, tenders and contracts across Zambia.
+              </p>
 
-          {/* Popular Categories Shortcut */}
-          <div style={{ marginTop: 24, textAlign: 'center' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--pf-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Instant piece-work searches
-            </span>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center', marginTop: 10, maxWidth: 640 }}>
-              {POPULAR_QUICK_SEARCHES.map((cat) => (
-                <button
-                  key={cat.label}
-                  type="button"
-                  onClick={() => { setQuery(cat.query); runSearch(cat.query); }}
-                  className="opp-chip"
-                  style={{ fontSize: '0.8rem', padding: '5px 12px', background: 'var(--pf-surface-2)', border: '1px solid var(--pf-border)' }}
-                >
-                  {cat.label}
+              {/* Example prompt chips */}
+              <div className="opp-chips">
+                {EXAMPLE_PROMPTS.map((p, i) => (
+                  <button
+                    key={p.prompt}
+                    className="opp-chip"
+                    onClick={() => { setQuery(p.prompt); runSearch(p.prompt); }}
+                    id={`opp-chip-${i}`}
+                  >
+                    {CHIP_ICONS[i % CHIP_ICONS.length]}
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Popular Categories Shortcut */}
+              <div style={{ marginTop: 24, textAlign: 'center' }}>
+                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--pf-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Instant piece-work searches
+                </span>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center', marginTop: 10, maxWidth: 640 }}>
+                  {POPULAR_QUICK_SEARCHES.map((cat) => (
+                    <button
+                      key={cat.label}
+                      type="button"
+                      onClick={() => { setQuery(cat.query); runSearch(cat.query); }}
+                      className="opp-chip"
+                      style={{ fontSize: '0.8rem', padding: '5px 12px', background: 'var(--pf-surface-2)', border: '1px solid var(--pf-border)' }}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Youth action buttons */}
+              <div className="youth-action-row">
+                <button className="youth-action-btn" onClick={() => setIsPostServiceOpen(true)}>
+                  <PlusCircle style={{ width: 15, height: 15 }} />
+                  Post My Service
                 </button>
-              ))}
-            </div>
-          </div>
+                <button className="youth-action-btn" onClick={() => setIsCourseOpen(true)}>
+                  <BookOpen style={{ width: 15, height: 15 }} />
+                  Free Courses
+                </button>
+                <button className="youth-action-btn" onClick={() => setIsTagAlongOpen(true)}>
+                  <Users style={{ width: 15, height: 15 }} />
+                  Tag Along
+                </button>
+              </div>
+
+              {/* Proximity notice */}
+              <div className="proximity-notice">
+                📍 Jobs notify workers <strong>nearest first</strong>, then expand to your city and province
+              </div>
+            </>
+          ) : (
+            /* Browse Workers tab */
+            <>
+              <p className="opp-greeting-sub">
+                Browse youth workers available near you — cleaning, hair, gardening, delivery and more.
+              </p>
+              <div className="svc-posts-grid">
+                {ILLUSTRATIVE_SERVICE_POSTS.map((post, idx) => (
+                  <ServicePostCard
+                    key={post.id}
+                    post={post}
+                    style={{ animationDelay: `${idx * 80}ms` }}
+                  />
+                ))}
+              </div>
+              <button className="youth-action-btn" style={{ margin: '16px auto 0' }} onClick={() => setIsPostServiceOpen(true)}>
+                <PlusCircle style={{ width: 15, height: 15 }} />
+                Post Your Own Service
+              </button>
+            </>
+          )}
         </div>
 
         {/* Pinned bottom input */}
@@ -321,7 +423,7 @@ export function HomeScreen() {
               <input
                 ref={inputRef}
                 className="opp-input-field"
-                placeholder="Try 'cleaning piece job', 'laundry', 'gardener' or 'Lusaka jobs'..."
+                placeholder="Ask PingFold AI for piece jobs, courses, collaborations, Shield, Pay, or any page…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') runSearch(query); }}
@@ -351,6 +453,9 @@ export function HomeScreen() {
 
         {/* Sign Up Modal */}
         <SignUpModal isOpen={isSignUpOpen} onClose={() => setIsSignUpOpen(false)} />
+        <MicroCourseSheet isOpen={isCourseOpen} onClose={() => setIsCourseOpen(false)} />
+        <PostServiceModal isOpen={isPostServiceOpen} onClose={() => setIsPostServiceOpen(false)} />
+        <TagAlongModal isOpen={isTagAlongOpen} onClose={() => setIsTagAlongOpen(false)} mode="request" />
       </div>
     );
   }
@@ -383,75 +488,187 @@ export function HomeScreen() {
           </div>
         )}
 
-        {/* Result cards */}
+        {/* Result cards + AI Assistant response */}
         {phase === 'results' && (
           <>
-            <div className="opp-results-header">
-              <div>
-                <span className="opp-results-count">
-                  {displayedResults.length} {displayedResults.length === 1 ? 'opportunity' : 'opportunities'} available
-                </span>
-                <span className="opp-illustrative-notice" style={{ marginLeft: 10 }}>
-                  {t.home.illustrativeNotice}
-                </span>
-              </div>
-
-              {/* Filter tabs */}
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
-                {[
-                  { id: 'all', label: `All (${results.length})` },
-                  { id: 'gig', label: 'Piece Jobs & Gigs' },
-                  { id: 'cleaning_laundry', label: 'Cleaning & Laundry' },
-                  { id: 'job', label: 'Full-time' },
-                  { id: 'tender', label: 'Tenders & Contracts' },
-                ].map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => setFilterType(f.id)}
-                    className={`btn btn-sm ${filterType === f.id ? 'btn-primary' : 'btn-ghost'}`}
-                    style={{ fontSize: '0.75rem', borderRadius: 20, padding: '3px 10px' }}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {displayedResults.length === 0 ? (
-              <div className="card" style={{ padding: 32, textAlign: 'center', marginTop: 16 }}>
-                <Sparkles style={{ width: 32, height: 32, color: 'var(--pf-blue)', margin: '0 auto 12px' }} />
-                <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: 6 }}>
-                  No exact match in this filter
-                </h3>
-                <p style={{ color: 'var(--pf-text-secondary)', fontSize: '0.875rem', marginBottom: 16 }}>
-                  Try switching to "All" or refine your query with terms like "cleaning", "laundry", or "domestic".
+            {aiResponse && (
+              <div className="ai-assistant-card">
+                <div className="ai-assistant-header">
+                  <span className="ai-assistant-badge">
+                    <Sparkles style={{ width: 13, height: 13 }} /> PingFold AI
+                  </span>
+                  <span className="opp-illustrative-notice">{t.home.illustrativeNotice}</span>
+                </div>
+                <p className="ai-assistant-reply">
+                  {aiResponse.reply.replace(/\*\*/g, '')}
                 </p>
-                <button className="btn btn-secondary btn-sm" onClick={() => setFilterType('all')}>
-                  Show all results ({results.length})
-                </button>
-              </div>
-            ) : (
-              <div className="opp-results-list">
-                {displayedResults.map((opp, idx) => (
-                  <OpportunityCard
-                    key={opp.id}
-                    opportunity={opp}
-                    style={{
-                      animationDelay: `${idx * 100}ms`,
-                    }}
-                  />
-                ))}
+                {aiResponse.actions.length > 0 && (
+                  <div className="ai-action-chips">
+                    {aiResponse.actions.map((act) => (
+                      <button
+                        key={act.label}
+                        type="button"
+                        className="ai-action-chip"
+                        onClick={() => executeAiAction(act)}
+                      >
+                        {act.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
-            {/* Follow-up input */}
+            {/* Inline Youth Service Providers if matched */}
+            {aiResponse && aiResponse.services.length > 0 && (
+              <div style={{ marginTop: 16 }}>
+                <div className="ai-section-label">Youth Service Providers</div>
+                <div className="svc-posts-grid" style={{ marginTop: 8 }}>
+                  {aiResponse.services.map((post, idx) => (
+                    <ServicePostCard key={post.id} post={post} style={{ animationDelay: `${idx * 80}ms` }} />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Inline Collaborations if matched */}
+            {aiResponse && aiResponse.collaborations.length > 0 && (
+              <div style={{ marginTop: 16 }}>
+                <div className="ai-section-label">Matching Collaborations</div>
+                <div className="collab-grid" style={{ marginTop: 8 }}>
+                  {aiResponse.collaborations.map((c) => (
+                    <div key={c.id} className="collab-card">
+                      <h3 className="collab-card-title">{c.title}</h3>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--pf-text-secondary)' }}>
+                        <strong>{c.initiatorName}</strong> · {c.location}
+                      </div>
+                      <p className="collab-desc">{c.lookingFor}</p>
+                      <div className="collab-terms-row">
+                        <span className="collab-terms-label">Terms:</span>
+                        <span className="collab-terms-value">{c.terms}</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        style={{ justifyContent: 'center', marginTop: 6 }}
+                        onClick={() =>
+                          dispatch({
+                            type: 'OPEN_CHAT_WITH',
+                            thread: {
+                              id: `chat-${c.id}`,
+                              participantName: c.initiatorName,
+                              participantRole: 'Collaboration Partner',
+                              location: c.location,
+                              category: c.mode === 'individual_individual' ? 'tag_along' : 'job',
+                              subjectTitle: c.title,
+                              subjectMeta: c.terms,
+                              verified: Boolean(c.verifiedTpin),
+                            },
+                            initialPrompt: `Hi! Thanks for reaching out about "${c.title}". How would you like to collaborate?`,
+                          })
+                        }
+                      >
+                        Collaborate & Chat
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Inline Micro-Courses if matched */}
+            {aiResponse && aiResponse.courses.length > 0 && (
+              <div style={{ marginTop: 16 }}>
+                <div className="ai-section-label">Free Micro-Courses</div>
+                <div className="course-grid" style={{ marginTop: 8 }}>
+                  {aiResponse.courses.map((course) => (
+                    <button
+                      key={course.id}
+                      type="button"
+                      className="course-card"
+                      onClick={() => setIsCourseOpen(true)}
+                    >
+                      <span className="course-emoji">{course.emoji}</span>
+                      <div className="course-card-body">
+                        <span className="course-card-title">{course.title}</span>
+                        <span style={{ fontSize: '0.78rem', color: 'var(--pf-text-secondary)' }}>
+                          {course.durationMinutes} min · {course.lessons.length} lessons · +{course.starsOnComplete}⭐
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Opportunities section (if any or if opportunities search) */}
+            {results.length > 0 && (
+              <>
+                <div className="opp-results-header" style={{ marginTop: 18 }}>
+                  <div>
+                    <span className="opp-results-count">
+                      {displayedResults.length} {displayedResults.length === 1 ? 'opportunity' : 'opportunities'} available
+                    </span>
+                  </div>
+
+                  {/* Filter tabs */}
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
+                    {[
+                      { id: 'all', label: `All (${results.length})` },
+                      { id: 'gig', label: 'Piece Jobs & Gigs' },
+                      { id: 'cleaning_laundry', label: 'Cleaning & Laundry' },
+                      { id: 'job', label: 'Full-time' },
+                      { id: 'tender', label: 'Tenders & Contracts' },
+                    ].map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setFilterType(f.id)}
+                        className={`btn btn-sm ${filterType === f.id ? 'btn-primary' : 'btn-ghost'}`}
+                        style={{ fontSize: '0.75rem', borderRadius: 20, padding: '3px 10px' }}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {displayedResults.length === 0 ? (
+                  <div className="card" style={{ padding: 32, textAlign: 'center', marginTop: 16 }}>
+                    <Sparkles style={{ width: 32, height: 32, color: 'var(--pf-blue)', margin: '0 auto 12px' }} />
+                    <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: 6 }}>
+                      No exact match in this filter
+                    </h3>
+                    <p style={{ color: 'var(--pf-text-secondary)', fontSize: '0.875rem', marginBottom: 16 }}>
+                      Try switching to "All" or ask PingFold AI for another feature.
+                    </p>
+                    <button className="btn btn-secondary btn-sm" onClick={() => setFilterType('all')}>
+                      Show all results ({results.length})
+                    </button>
+                  </div>
+                ) : (
+                  <div className="opp-results-list">
+                    {displayedResults.map((opp, idx) => (
+                      <OpportunityCard
+                        key={opp.id}
+                        opportunity={opp}
+                        style={{
+                          animationDelay: `${idx * 100}ms`,
+                        }}
+                      />
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Follow-up AI chat input */}
             <div className="opp-followup-dock">
               <div className="opp-input-pill opp-followup-pill">
                 <input
                   ref={followRef}
                   className="opp-input-field"
-                  placeholder="Ask about an opportunity or refine (e.g. 'only in Lusaka' or 'daily pay')…"
+                  placeholder="Chat with PingFold AI — ask for jobs, courses, collaborations, Shield, Pay, or any page…"
                   value={followUp}
                   onChange={(e) => setFollowUp(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') runFollowUp(followUp); }}
@@ -462,7 +679,7 @@ export function HomeScreen() {
                   className="opp-send-btn"
                   onClick={() => runFollowUp(followUp)}
                   disabled={!followUp.trim()}
-                  aria-label="Refine search"
+                  aria-label="Send to PingFold AI"
                 >
                   <Send style={{ width: 16, height: 16 }} />
                 </button>
@@ -474,6 +691,9 @@ export function HomeScreen() {
 
       {/* Sign Up Modal */}
       <SignUpModal isOpen={isSignUpOpen} onClose={() => setIsSignUpOpen(false)} />
+      <MicroCourseSheet isOpen={isCourseOpen} onClose={() => setIsCourseOpen(false)} />
+      <PostServiceModal isOpen={isPostServiceOpen} onClose={() => setIsPostServiceOpen(false)} />
+      <TagAlongModal isOpen={isTagAlongOpen} onClose={() => setIsTagAlongOpen(false)} mode="request" />
     </div>
   );
 }

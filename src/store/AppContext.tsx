@@ -6,6 +6,8 @@ import React, { createContext, useContext, useReducer, useCallback } from 'react
 import type {
   AppModule,
   ChatMessage,
+  ChatThread,
+  DirectMessage,
   AuditEvent,
   AuditEventType,
   AppSettings,
@@ -20,6 +22,7 @@ import type {
 import { DEFAULT_SETTINGS, generateId } from '../data/demoData';
 import { INITIAL_CONNECTORS } from '../data/connectorsData';
 import { INITIAL_CHAT_LOGS } from '../data/adminMessagesData';
+import { INITIAL_CHAT_THREADS } from '../data/chatThreadsData';
 
 // ─── State ────────────────────────────────────────────────────
 export interface AppState {
@@ -48,6 +51,9 @@ export interface AppState {
   // UI
   detailPanelOpen: boolean;
   detailPanelContent: string | null;
+  // Direct Chatting Page
+  chatThreads: ChatThread[];
+  activeChatThreadId: string | null;
 }
 
 const INITIAL_PAYMENT_FORM: PaymentFormData = {
@@ -80,6 +86,8 @@ const initialState: AppState = {
   businessLoading: false,
   detailPanelOpen: false,
   detailPanelContent: null,
+  chatThreads: INITIAL_CHAT_THREADS,
+  activeChatThreadId: INITIAL_CHAT_THREADS[0]?.id ?? null,
 };
 
 // ─── Actions ──────────────────────────────────────────────────
@@ -109,6 +117,9 @@ type Action =
   | { type: 'ADD_AUDIT_EVENT'; event: AuditEvent }
   | { type: 'UPDATE_SETTINGS'; settings: Partial<AppSettings> }
   | { type: 'SET_DETAIL_PANEL'; open: boolean; content?: string | null }
+  | { type: 'SET_ACTIVE_CHAT'; threadId: string | null }
+  | { type: 'SEND_DIRECT_MESSAGE'; threadId: string; message: DirectMessage }
+  | { type: 'OPEN_CHAT_WITH'; thread: Omit<ChatThread, 'messages' | 'unreadCount'>; initialPrompt?: string }
   | { type: 'RESET_DEMO' };
 
 function reducer(state: AppState, action: Action): AppState {
@@ -236,6 +247,59 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, settings: { ...state.settings, ...action.settings } };
     case 'SET_DETAIL_PANEL':
       return { ...state, detailPanelOpen: action.open, detailPanelContent: action.content ?? null };
+    case 'SET_ACTIVE_CHAT': {
+      const updatedThreads = action.threadId
+        ? state.chatThreads.map((t) => (t.id === action.threadId ? { ...t, unreadCount: 0 } : t))
+        : state.chatThreads;
+      return { ...state, activeChatThreadId: action.threadId, chatThreads: updatedThreads };
+    }
+    case 'SEND_DIRECT_MESSAGE': {
+      const updatedThreads = state.chatThreads.map((t) =>
+        t.id === action.threadId
+          ? {
+              ...t,
+              unreadCount: action.message.sender === 'them' && state.activeChatThreadId !== action.threadId ? t.unreadCount + 1 : 0,
+              messages: [...t.messages, action.message],
+            }
+          : t
+      );
+      return { ...state, chatThreads: updatedThreads };
+    }
+    case 'OPEN_CHAT_WITH': {
+      const existing = state.chatThreads.find(
+        (t) => t.id === action.thread.id || t.participantName.toLowerCase() === action.thread.participantName.toLowerCase()
+      );
+      if (existing) {
+        return {
+          ...state,
+          activeModule: 'messages',
+          activeChatThreadId: existing.id,
+          mobileSidebarOpen: false,
+          chatThreads: state.chatThreads.map((t) => (t.id === existing.id ? { ...t, unreadCount: 0 } : t)),
+        };
+      }
+      const newThread: ChatThread = {
+        ...action.thread,
+        unreadCount: 0,
+        messages: action.initialPrompt
+          ? [
+              {
+                id: generateId(),
+                sender: 'them',
+                text: action.initialPrompt,
+                timestamp: 'Just now',
+              },
+            ]
+          : [],
+      };
+      return {
+        ...state,
+        activeModule: 'messages',
+        activeChatThreadId: newThread.id,
+        mobileSidebarOpen: false,
+        chatThreads: [newThread, ...state.chatThreads],
+      };
+    }
     case 'RESET_DEMO':
       return {
         ...initialState,

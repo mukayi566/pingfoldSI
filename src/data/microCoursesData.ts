@@ -1,0 +1,475 @@
+// ============================================================
+// PingFold – Free Micro-Courses for Youth
+// For youth without certificates who want to offer services
+// Each course: 3-5 short lessons, free, earns stars on profile
+// ============================================================
+import type { MicroCourse } from '../types';
+
+export const MICRO_COURSES: MicroCourse[] = [
+  {
+    id: 'mc-cleaning',
+    title: 'Domestic Cleaning Basics',
+    category: 'cleaning',
+    emoji: '🧹',
+    description: 'Learn professional cleaning techniques, proper chemical use, and how to satisfy clients in residential and office environments.',
+    durationMinutes: 25,
+    starsOnComplete: 1,
+    badgeLabel: '✅ Cleaning Certified',
+    free: true,
+    lessons: [
+      {
+        id: 'mc-cleaning-l1',
+        title: 'Tools & Supplies You Need',
+        content: 'A good cleaner comes prepared. Learn which tools to bring — mop, bucket, broom, cloths — and which chemicals are safe for different surfaces.',
+        tips: ['Always bring your own supplies if the client doesn\'t have them', 'Avoid mixing bleach and ammonia — it\'s dangerous', 'Label your bottles clearly'],
+        durationMinutes: 6,
+      },
+      {
+        id: 'mc-cleaning-l2',
+        title: 'The Top-to-Bottom Method',
+        content: 'Professional cleaners always clean from top to bottom so dust and dirt fall to the floor last. Start with ceiling fans and shelves, finish with mopping.',
+        tips: ['Ceiling → shelves → counters → floors', 'Never re-mop a clean area', 'Open windows for ventilation when using chemicals'],
+        durationMinutes: 7,
+      },
+      {
+        id: 'mc-cleaning-l3',
+        title: 'Working with Clients',
+        content: 'Communication builds trust and repeat business. Confirm what the client wants before starting, ask about allergies or restricted areas, and always leave a note of what you did.',
+        tips: ['Greet the client professionally', 'Ask: "Any areas you\'d like me to focus on?"', 'Leave a simple checklist of tasks completed'],
+        durationMinutes: 6,
+      },
+      {
+        id: 'mc-cleaning-l4',
+        title: 'Pricing Your Service',
+        content: 'Understand how to price fairly in Zambia. Typical rates: half-day K150–250, full day K250–400. Add extra for deep cleaning or laundry.',
+        tips: ['Check rates in your area before quoting', 'Offer a first-visit discount to build trust', 'Always agree on price BEFORE starting work'],
+        durationMinutes: 6,
+      },
+    ],
+  },
+  {
+    id: 'mc-laundry',
+    title: 'Laundry & Ironing Essentials',
+    category: 'laundry',
+    emoji: '🧺',
+    description: 'Master hand and machine washing, proper ironing techniques, and stain removal to offer a professional laundry service.',
+    durationMinutes: 20,
+    starsOnComplete: 1,
+    badgeLabel: '✅ Laundry Certified',
+    free: true,
+    lessons: [
+      {
+        id: 'mc-laundry-l1',
+        title: 'Sorting & Water Temperature',
+        content: 'Whites with whites, colours separate. Hot water for whites and cotton, cold for delicates and bright colours. Never mix heavily soiled items with lightly soiled ones.',
+        tips: ['Check clothing labels before washing', 'Dark colours bleed — always cold wash first time', 'Soak heavily stained items for 30 minutes first'],
+        durationMinutes: 5,
+      },
+      {
+        id: 'mc-laundry-l2',
+        title: 'Stain Removal Techniques',
+        content: 'Different stains need different treatments. Blood: cold water first. Grease: dish soap. Grass: white vinegar. Act fast — the longer you wait, the harder the stain.',
+        tips: ['Never rub a stain — always blot', 'Test any solution on an inside seam first', 'Sunlight soap works well for most Zambian household stains'],
+        durationMinutes: 6,
+      },
+      {
+        id: 'mc-laundry-l3',
+        title: 'Ironing Like a Pro',
+        content: 'Set the iron temperature to match the fabric. Iron collars first, then sleeves, then the body of the shirt. For trousers, align the seams and press each leg flat.',
+        tips: ['Always check the iron temperature symbol on the label', 'Use a damp cloth on stubborn creases', 'Hang clothes immediately after ironing'],
+        durationMinutes: 5,
+      },
+      {
+        id: 'mc-laundry-l4',
+        title: 'Building a Loyal Client Base',
+        content: 'Offer weekly or bi-weekly packages. Clients love consistency. Use a simple WhatsApp message to confirm pick-up and delivery times.',
+        tips: ['Be on time, every time', 'Return clothes neatly folded or on hangers', 'Offer a small discount for referrals'],
+        durationMinutes: 4,
+      },
+    ],
+  },
+  {
+    id: 'mc-hair',
+    title: 'Hair Braiding Foundations',
+    category: 'hair',
+    emoji: '✂️',
+    description: 'Learn the foundations of braiding, loc maintenance, and basic salon hygiene so you can offer professional hair services from home or on-site.',
+    durationMinutes: 30,
+    starsOnComplete: 1,
+    badgeLabel: '✅ Hair Skills Verified',
+    free: true,
+    lessons: [
+      {
+        id: 'mc-hair-l1',
+        title: 'Tools & Hygiene Basics',
+        content: 'Sanitise combs and clips between clients. Use clean towels and a fresh cape for each person. Keep your workspace tidy and well-lit.',
+        tips: ['Dip tools in barbicide solution between clients', 'Never share combs without cleaning', 'Keep a small first-aid kit for accidental cuts'],
+        durationMinutes: 6,
+      },
+      {
+        id: 'mc-hair-l2',
+        title: 'Understanding Hair Types',
+        content: 'Zambian hair varies from 4A to 4C type. Finer hair needs less tension on braids. Always detangle before braiding and use a good moisturising leave-in.',
+        tips: ['4C hair is tightest curl — be extra gentle', 'Wet hair slightly before braiding for easier sectioning', 'Never braid too tight — it causes breakage'],
+        durationMinutes: 7,
+      },
+      {
+        id: 'mc-hair-l3',
+        title: 'Common Styles & Timing',
+        content: 'Box braids: 3–6 hours. Cornrows: 1–2 hours. Ghana braids: 2–4 hours. Knowing your timing helps you quote correctly and manage your day.',
+        tips: ['Always give yourself extra time for first-time clients', 'Take breaks every 1.5 hours to rest your hands', 'Practice timing on friends before charging clients'],
+        durationMinutes: 8,
+      },
+      {
+        id: 'mc-hair-l4',
+        title: 'Pricing & Growing Your Salon',
+        content: 'Typical Lusaka rates: Box braids K200–500, Cornrows K80–200. Use WhatsApp status to show your work. Before and after photos are your best marketing.',
+        tips: ['Always take a before & after photo (with permission)', 'Join local WhatsApp groups for hair referrals', 'Offer student discounts to build your portfolio'],
+        durationMinutes: 9,
+      },
+    ],
+  },
+  {
+    id: 'mc-gardening',
+    title: 'Landscaping & Gardening',
+    category: 'gardening',
+    emoji: '🌱',
+    description: 'Learn basic lawn care, plant maintenance, and landscaping so you can offer reliable gardening services to homes and businesses.',
+    durationMinutes: 20,
+    starsOnComplete: 1,
+    badgeLabel: '✅ Gardening Certified',
+    free: true,
+    lessons: [
+      {
+        id: 'mc-gardening-l1',
+        title: 'Tools & Safety',
+        content: 'Lawnmower, rake, hoe, shears, watering can. Always wear closed shoes when using a mower. Keep blades sharpened for a clean cut.',
+        tips: ['Check the lawn for rocks before mowing', 'Never refuel a hot lawnmower', 'Store tools clean and dry to prevent rust'],
+        durationMinutes: 5,
+      },
+      {
+        id: 'mc-gardening-l2',
+        title: 'Lawn Care Basics',
+        content: 'Cut grass to about 5–7cm height. Never cut more than one-third of the grass at once. Edge along pathways for a neat finish. Water in the morning, not midday.',
+        tips: ['Overgrown lawns need multiple passes', 'Always rake and collect clippings after mowing', 'Edge with a string trimmer for professional results'],
+        durationMinutes: 7,
+      },
+      {
+        id: 'mc-gardening-l3',
+        title: 'Working With Clients',
+        content: 'Agree on frequency: weekly, bi-weekly or monthly. Walk the garden with the client first to understand what they want. Note any special plants they care about.',
+        tips: ['Ask: "Any plants or areas to avoid?"', 'Monthly packages give you steady income', 'Bring a black bag for waste removal — clients love this'],
+        durationMinutes: 8,
+      },
+    ],
+  },
+  {
+    id: 'mc-catering',
+    title: 'Basic Catering & Food Hygiene',
+    category: 'cooking',
+    emoji: '🍳',
+    description: 'Food safety, basic meal prep, and how to run a small catering operation for events, offices, and households.',
+    durationMinutes: 25,
+    starsOnComplete: 1,
+    badgeLabel: '✅ Food Hygiene Verified',
+    free: true,
+    lessons: [
+      {
+        id: 'mc-catering-l1',
+        title: 'Food Safety Rules',
+        content: 'Wash hands before and after handling food. Keep raw meat separate from vegetables. Store cooked food above 60°C or below 5°C. Never reuse marinades from raw meat.',
+        tips: ['Use separate chopping boards for meat and veg', 'Check expiry dates on everything', 'If in doubt, throw it out'],
+        durationMinutes: 7,
+      },
+      {
+        id: 'mc-catering-l2',
+        title: 'Preparing for Events',
+        content: 'Calculate portions per head. For a typical Zambian event: 200g nshima per person, 150g meat, 100g relish. Prepare in batches and keep hot food covered.',
+        tips: ['Always cook 10% extra for emergencies', 'Label all containers with contents and time cooked', 'Arrive 2 hours early for setup'],
+        durationMinutes: 8,
+      },
+      {
+        id: 'mc-catering-l3',
+        title: 'Pricing Catering Jobs',
+        content: 'Calculate: ingredient cost × 3 = minimum quote. Add labour (K100–200/day for helpers). Transport extra. Always get a 50% deposit before cooking.',
+        tips: ['Never start without a deposit', 'Write down the agreed menu before the event', 'Keep a simple receipt book'],
+        durationMinutes: 10,
+      },
+    ],
+  },
+  {
+    id: 'mc-delivery',
+    title: 'Delivery & Logistics Basics',
+    category: 'delivery',
+    emoji: '📦',
+    description: 'How to run a reliable delivery or errand service using bicycle, motorbike or on foot in Zambian cities.',
+    durationMinutes: 20,
+    starsOnComplete: 1,
+    badgeLabel: '✅ Delivery Certified',
+    free: true,
+    lessons: [
+      {
+        id: 'mc-delivery-l1',
+        title: 'Route Planning & Time Management',
+        content: 'Group deliveries by area to save fuel and time. Use Google Maps offline in case data runs out. Always confirm the address by calling ahead.',
+        tips: ['Download Google Maps for offline use', 'Batch deliveries in the same neighbourhood', 'Morning is the best time for most business deliveries'],
+        durationMinutes: 6,
+      },
+      {
+        id: 'mc-delivery-l2',
+        title: 'Handling Items with Care',
+        content: 'Fragile items need padding. Use a waterproof bag for documents. Groceries go upright and separated from chemicals. Never carry items you haven\'t been told about.',
+        tips: ['Photograph items before packing — protects you from disputes', 'Ask: "Is anything fragile or time-sensitive?"', 'Tie bags securely before moving'],
+        durationMinutes: 7,
+      },
+      {
+        id: 'mc-delivery-l3',
+        title: 'Building Your Delivery Brand',
+        content: 'Reliability is your product. Use a WhatsApp Business account with your logo and working hours. Collect good reviews from every delivery.',
+        tips: ['Create a WhatsApp Business profile today', 'Reply to messages within 15 minutes to stand out', 'Offer a first delivery free to new clients'],
+        durationMinutes: 7,
+      },
+    ],
+  },
+  {
+    id: 'mc-security',
+    title: 'Security & Customer Service',
+    category: 'security',
+    emoji: '🛡️',
+    description: 'Basic security principles, access control, incident reporting, and how to handle difficult situations professionally.',
+    durationMinutes: 20,
+    starsOnComplete: 1,
+    badgeLabel: '✅ Security Basics Verified',
+    free: true,
+    lessons: [
+      {
+        id: 'mc-security-l1',
+        title: 'Your Role & Responsibilities',
+        content: 'A security guard\'s job is to observe, deter, and report — not to fight. Know the site rules before your shift. Understand who you report to.',
+        tips: ['Never leave your post without informing a supervisor', 'Know the emergency numbers for your area', 'Stay alert — no headphones on duty'],
+        durationMinutes: 7,
+      },
+      {
+        id: 'mc-security-l2',
+        title: 'Access Control Basics',
+        content: 'Check IDs for visitors. Log entries in the register. Always radio or call before allowing unknown vehicles. Politely but firmly refuse entry without authorisation.',
+        tips: ['Smile and be polite — your manner sets the tone', 'Note time, name and vehicle plate in the log', 'Report suspicious behaviour immediately'],
+        durationMinutes: 6,
+      },
+      {
+        id: 'mc-security-l3',
+        title: 'Writing Incident Reports',
+        content: 'If something happens, write it down: time, what you saw, who was involved, what you did. Keep reports factual — no opinions or guesses.',
+        tips: ['Who, What, When, Where — the four basics of a report', 'Write it immediately while fresh in your mind', 'Never alter a report once written'],
+        durationMinutes: 7,
+      },
+    ],
+  },
+  {
+    id: 'mc-fundi',
+    title: 'Basic Fundi Skills (Plumbing & Tiling)',
+    category: 'fundi',
+    emoji: '🔧',
+    description: 'Entry-level fundi skills covering basic plumbing repairs, tiling techniques, and working safely on-site.',
+    durationMinutes: 30,
+    starsOnComplete: 1,
+    badgeLabel: '✅ Fundi Basics Verified',
+    free: true,
+    lessons: [
+      {
+        id: 'mc-fundi-l1',
+        title: 'Tools You Need',
+        content: 'Plumber\'s tape, adjustable wrench, pipe cutter, spirit level, tile cutter, rubber mallet, trowel. Keep tools in a clean bag. A good fundi is recognised by their tools.',
+        tips: ['Always have extra plumber\'s tape', 'Borrow a tile cutter if you can\'t afford one yet', 'Sharp tools are safer than blunt ones'],
+        durationMinutes: 8,
+      },
+      {
+        id: 'mc-fundi-l2',
+        title: 'Basic Plumbing Repairs',
+        content: 'Fixing a leaking tap: turn off water supply, replace washer. Unblocking a drain: use a plunger first, then a drain snake. Know where the main shutoff valve is on every job.',
+        tips: ['Always turn off the water before starting', 'Keep a bucket ready when opening pipes', 'Plumber\'s tape is your best friend — use it on every thread joint'],
+        durationMinutes: 10,
+      },
+      {
+        id: 'mc-fundi-l3',
+        title: 'Basic Tiling',
+        content: 'Mix adhesive to peanut butter consistency. Use spacers for even gaps. Start from the centre of the room outward. Let adhesive dry 24 hours before grouting.',
+        tips: ['Measure twice, cut once', 'Always dry-lay tiles first to plan your pattern', 'Wet the back of the tile for better adhesion'],
+        durationMinutes: 12,
+      },
+    ],
+  },
+];
+
+// ── Seed service posts (illustrative) ─────────────────────────
+import type { ServicePost } from '../types';
+
+export const ILLUSTRATIVE_SERVICE_POSTS: ServicePost[] = [
+  {
+    id: 'sp-001',
+    workerId: 'worker-chanda',
+    workerName: 'Chanda M.',
+    workerStars: 4.5,
+    workerBadge: 'rising_star',
+    certificateStatus: 'none',
+    courseBadges: ['✅ Cleaning Certified', '✅ Laundry Certified'],
+    tagAlongMentorName: 'Mrs. Banda (Certified)',
+    title: 'House Cleaning & Laundry – Kabulonga / Ibex Hill',
+    category: 'cleaning',
+    description: 'Available Mon-Sat for full or half-day house cleaning. I also do laundry and ironing. I completed PingFold\'s Cleaning & Laundry micro-courses and work alongside an experienced certified cleaner.',
+    location: { ward: 'Kabulonga', city: 'Lusaka', district: 'Lusaka District', province: 'Lusaka Province' },
+    priceMin: 150,
+    priceMax: 350,
+    pricePer: 'per_day',
+    currency: 'ZMW',
+    availability: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    tags: ['cleaning', 'laundry', 'ironing', 'domestic'],
+    illustrative: true,
+    postedAt: '2026-11-25',
+    reviewCount: 12,
+  },
+  {
+    id: 'sp-002',
+    workerId: 'worker-natasha',
+    workerName: 'Natasha K.',
+    workerStars: 3.5,
+    workerBadge: 'rising_star',
+    certificateStatus: 'none',
+    courseBadges: ['✅ Hair Skills Verified'],
+    title: 'Hair Braiding & Styling – Chelston, Lusaka',
+    category: 'hair',
+    description: 'Professional hair braiding at your home or mine. Box braids, Ghana braids, cornrows, locs. PingFold Hair course graduate. First braiding free for new clients!',
+    location: { ward: 'Chelston', city: 'Lusaka', district: 'Lusaka District', province: 'Lusaka Province' },
+    priceMin: 80,
+    priceMax: 450,
+    pricePer: 'per_session',
+    currency: 'ZMW',
+    availability: ['Tue', 'Thu', 'Sat', 'Sun'],
+    tags: ['hair', 'braiding', 'salon', 'beauty'],
+    illustrative: true,
+    postedAt: '2026-11-24',
+    reviewCount: 8,
+  },
+  {
+    id: 'sp-003',
+    workerId: 'worker-bupe',
+    workerName: 'Bupe N.',
+    workerStars: 5.0,
+    workerBadge: 'trusted_pro',
+    certificateStatus: 'certified',
+    courseBadges: ['✅ Gardening Certified'],
+    tagAlongMentorName: undefined,
+    title: 'Gardening & Landscaping – Lusaka',
+    category: 'gardening',
+    description: 'Professional gardener with 3 years experience. Lawn mowing, edging, planting, pruning and yard cleanup. Can take 1 tag-along learner on jobs.',
+    location: { ward: undefined, city: 'Lusaka', district: 'Lusaka District', province: 'Lusaka Province' },
+    priceMin: 120,
+    priceMax: 400,
+    pricePer: 'per_day',
+    currency: 'ZMW',
+    availability: ['Mon', 'Wed', 'Fri', 'Sat'],
+    tags: ['gardening', 'lawn', 'landscaping', 'yard'],
+    illustrative: true,
+    postedAt: '2026-11-22',
+    reviewCount: 21,
+  },
+  {
+    id: 'sp-004',
+    workerId: 'worker-mwelwa',
+    workerName: 'Mwelwa T.',
+    workerStars: 2.5,
+    workerBadge: 'new_worker',
+    certificateStatus: 'none',
+    courseBadges: ['✅ Delivery Certified'],
+    title: 'Bicycle Delivery & Errands – Mtendere / Chawama',
+    category: 'delivery',
+    description: 'Fast bicycle delivery for small packages, groceries, documents within Lusaka. Available all week. Very reliable — 100% on-time record so far.',
+    location: { ward: 'Mtendere', city: 'Lusaka', district: 'Lusaka District', province: 'Lusaka Province' },
+    priceMin: 20,
+    priceMax: 80,
+    pricePer: 'per_session',
+    currency: 'ZMW',
+    availability: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    tags: ['delivery', 'errands', 'bicycle', 'courier'],
+    illustrative: true,
+    postedAt: '2026-11-28',
+    reviewCount: 3,
+  },
+  {
+    id: 'sp-005',
+    workerId: 'worker-grace',
+    workerName: 'Grace C.',
+    workerStars: 4.0,
+    workerBadge: 'rising_star',
+    certificateStatus: 'in_progress',
+    courseBadges: ['✅ Food Hygiene Verified'],
+    title: 'Home Cooking & Small Event Catering – Lusaka',
+    category: 'cooking',
+    description: 'Cook delicious Zambian and fusion meals for homes or small events (up to 50 people). Specials: nshima, chikanda, braai, birthday cakes. Food hygiene course graduate.',
+    location: { ward: 'Woodlands', city: 'Lusaka', district: 'Lusaka District', province: 'Lusaka Province' },
+    priceMin: 200,
+    priceMax: 1500,
+    pricePer: 'per_session',
+    currency: 'ZMW',
+    availability: ['Sat', 'Sun', 'Wed'],
+    tags: ['cooking', 'catering', 'food', 'events'],
+    illustrative: true,
+    postedAt: '2026-11-20',
+    reviewCount: 15,
+  },
+  {
+    id: 'sp-006',
+    workerId: 'worker-kasonde',
+    workerName: 'Kasonde M.',
+    workerStars: 3.0,
+    workerBadge: 'rising_star',
+    certificateStatus: 'none',
+    courseBadges: ['✅ Fundi Basics Verified'],
+    tagAlongMentorName: 'Mr. Phiri (Certified Fundi)',
+    title: 'Basic Fundi Work – Plumbing & Tiling – Ndola',
+    category: 'fundi',
+    description: 'Fixing leaking taps, unblocking drains, basic tiling. I work under a certified fundi mentor for quality assurance. Available Ndola area.',
+    location: { ward: undefined, city: 'Ndola', district: 'Ndola District', province: 'Copperbelt Province' },
+    priceMin: 100,
+    priceMax: 350,
+    pricePer: 'per_session',
+    currency: 'ZMW',
+    availability: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+    tags: ['fundi', 'plumbing', 'tiling', 'repairs'],
+    illustrative: true,
+    postedAt: '2026-11-26',
+    reviewCount: 6,
+  },
+];
+
+// ── Search service posts ───────────────────────────────────────
+export function searchServicePosts(query: string, city?: string): ServicePost[] {
+  const q = query.toLowerCase().trim();
+  if (!q) return ILLUSTRATIVE_SERVICE_POSTS;
+
+  const tokens = q.split(/\s+/);
+
+  const scored = ILLUSTRATIVE_SERVICE_POSTS.map((post) => {
+    const haystack = [
+      post.title, post.category, post.description,
+      ...post.tags, post.location.city, post.workerName,
+    ].join(' ').toLowerCase();
+
+    let score = 0;
+    for (const token of tokens) {
+      if (haystack.includes(token)) score += 10;
+      if (post.category === token) score += 20;
+    }
+
+    // proximity boost
+    if (city && post.location.city.toLowerCase() === city.toLowerCase()) score += 15;
+
+    return { post, score };
+  });
+
+  return scored
+    .filter((s) => s.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map((s) => s.post);
+}
+

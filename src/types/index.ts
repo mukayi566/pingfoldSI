@@ -2,11 +2,106 @@
 // PingFold AI – Shared Type Definitions
 // ============================================================
 
-export type AppModule = 'home' | 'pay' | 'shield' | 'business' | 'connectors' | 'activity' | 'settings' | 'admin';
+export type AppModule = 'home' | 'messages' | 'collaborations' | 'pay' | 'shield' | 'business' | 'connectors' | 'activity' | 'settings' | 'admin';
 
 // ─── Opportunity Platform ─────────────────────────────────────
 export type OpportunityType = 'job' | 'gig' | 'tender' | 'contract' | 'internship';
 export type UserRole = 'job_seeker' | 'employer' | 'both';
+export type CertificateStatus = 'none' | 'in_progress' | 'certified';
+export type WorkerBadge = 'new_worker' | 'rising_star' | 'trusted_pro' | 'expert' | 'elite';
+export type ProximityRing = 'ward' | 'city' | 'province' | 'national';
+
+export interface ZambiaLocation {
+  ward?: string;       // e.g. "Kabulonga"
+  city: string;        // e.g. "Lusaka"
+  district?: string;   // e.g. "Lusaka District"
+  province: string;    // e.g. "Lusaka Province"
+}
+
+// Badge thresholds
+export const BADGE_THRESHOLDS: Record<WorkerBadge, number> = {
+  new_worker:   0,
+  rising_star:  5,
+  trusted_pro:  15,
+  expert:       30,
+  elite:        50,
+};
+
+export function getBadge(stars: number): WorkerBadge {
+  if (stars >= 50) return 'elite';
+  if (stars >= 30) return 'expert';
+  if (stars >= 15) return 'trusted_pro';
+  if (stars >= 5)  return 'rising_star';
+  return 'new_worker';
+}
+
+export const BADGE_LABELS: Record<WorkerBadge, string> = {
+  new_worker:   '🌱 New Worker',
+  rising_star:  '🔵 Rising Star',
+  trusted_pro:  '🟡 Trusted Pro',
+  expert:       '🟠 Expert',
+  elite:        '🔴 Elite',
+};
+
+// ── Micro-courses ─────────────────────────────────────────────
+export interface MicroCourse {
+  id: string;
+  title: string;
+  category: string;        // links to service/job category
+  emoji: string;
+  description: string;
+  lessons: CourseLesson[];
+  durationMinutes: number;
+  starsOnComplete: number; // stars awarded on completion
+  badgeLabel: string;      // badge shown on profile after completion
+  free: true;
+}
+
+export interface CourseLesson {
+  id: string;
+  title: string;
+  content: string;
+  tips: string[];
+  durationMinutes: number;
+}
+
+// ── Tag Along ─────────────────────────────────────────────────
+export interface TagAlongPair {
+  id: string;
+  mentorId: string;       // the certified/experienced worker
+  mentorName: string;
+  menteeId: string;       // the uncertified youth
+  menteeName: string;
+  category: string;
+  status: 'requested' | 'active' | 'completed';
+  createdAt: Date;
+}
+
+// ── Service Post (DistroKid model) ───────────────────────────
+export interface ServicePost {
+  id: string;
+  workerId: string;
+  workerName: string;
+  workerStars: number;
+  workerBadge: WorkerBadge;
+  certificateStatus: CertificateStatus;
+  courseBadges: string[];    // completed course badge labels
+  tagAlongMentorName?: string; // if paired with a certified mentor
+
+  title: string;
+  category: string;
+  description: string;
+  location: ZambiaLocation;
+  priceMin: number;
+  priceMax: number;
+  pricePer: 'per_session' | 'per_hour' | 'per_day' | 'per_kg' | 'negotiable';
+  currency: 'ZMW';
+  availability: string[];   // e.g. ["Mon", "Tue", "Sat"]
+  tags: string[];
+  illustrative: boolean;
+  postedAt: string;
+  reviewCount: number;
+}
 
 export interface OpportunityProfile {
   id: string;
@@ -17,7 +112,14 @@ export interface OpportunityProfile {
   companyName?: string;
   tpin?: string; // ZRA Tax Payer Identification Number (required for employers)
   location?: string;
+  locationDetail?: ZambiaLocation;
+  certificateStatus?: CertificateStatus;
   skills?: string[];
+  stars?: number;
+  badge?: WorkerBadge;
+  coursesCompleted?: string[];
+  tagAlongOpen?: boolean;
+  tagAlongCapacity?: number;
   createdAt: Date;
 }
 
@@ -27,6 +129,54 @@ export interface OpportunityApplication {
   profileId: string;
   status: 'applied' | 'saved' | 'proposal_prepared';
   createdAt: Date;
+}
+
+// ── Direct Messaging / Chatting Page ─────────────────────────
+export type ChatThreadCategory = 'job' | 'service' | 'tag_along';
+
+export interface DirectMessage {
+  id: string;
+  sender: 'me' | 'them';
+  text: string;
+  timestamp: string;
+  status?: 'sent' | 'read';
+}
+
+export interface ChatThread {
+  id: string;
+  participantName: string;
+  participantRole: string;       // e.g. "Employer · CleanStar", "Hair Stylist · 3.5⭐", "Tag Along Mentor"
+  location: string;
+  category: ChatThreadCategory;
+  subjectTitle: string;          // e.g. "House Cleaner – Daily Slots"
+  subjectMeta?: string;          // e.g. "K150–350/day"
+  verified?: boolean;
+  unreadCount: number;
+  messages: DirectMessage[];
+}
+
+// ── Collaborations (B2B, B2I, I2I) ───────────────────────────
+export type CollaborationMode =
+  | 'business_business'
+  | 'business_individual'
+  | 'individual_individual';
+
+export interface CollaborationPost {
+  id: string;
+  mode: CollaborationMode;
+  title: string;
+  initiatorName: string;
+  initiatorType: 'business' | 'individual';
+  location: string;
+  category: string;
+  lookingFor: string;
+  terms: string;                 // e.g. "60/40 revenue split" or "K1,200 per project"
+  description: string;
+  skillsNeeded: string[];
+  verifiedTpin?: boolean;
+  stars?: number;
+  postedAt: string;
+  illustrative: true;
 }
 
 // ─── Bank Connectors ─────────────────────────────────────────
