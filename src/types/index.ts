@@ -4,6 +4,31 @@
 
 export type AppModule = 'home' | 'pay' | 'shield' | 'business' | 'connectors' | 'activity' | 'settings' | 'admin';
 
+// ─── Opportunity Platform ─────────────────────────────────────
+export type OpportunityType = 'job' | 'gig' | 'tender' | 'contract' | 'internship';
+export type UserRole = 'job_seeker' | 'employer' | 'both';
+
+export interface OpportunityProfile {
+  id: string;
+  role: UserRole;
+  name: string;
+  email: string;
+  phone?: string;
+  companyName?: string;
+  tpin?: string; // ZRA Tax Payer Identification Number (required for employers)
+  location?: string;
+  skills?: string[];
+  createdAt: Date;
+}
+
+export interface OpportunityApplication {
+  id: string;
+  opportunityId: string;
+  profileId: string;
+  status: 'applied' | 'saved' | 'proposal_prepared';
+  createdAt: Date;
+}
+
 // ─── Bank Connectors ─────────────────────────────────────────
 export type ConnectorStatus = 'connected' | 'available' | 'syncing' | 'error';
 

@@ -8,7 +8,7 @@ import React, { useState } from 'react';
 import {
   BarChart3, Play, Download, CheckCircle2, AlertTriangle,
   XCircle, Info, Search, Building2, Globe, ExternalLink,
-  Shield, FileText
+  Shield, FileText, Send, Landmark,
 } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import { runReconciliation } from '../lib/paymentEngine';
@@ -108,7 +108,7 @@ const SAMPLE_INVOICES: {
 ];
 
 export function BusinessPage() {
-  const { state, dispatch, addAuditEvent } = useApp();
+  const { state, dispatch, addAuditEvent, navigateTo } = useApp();
   const { reconciliationResult, businessLoading } = state;
   const [activeTab, setActiveTab] = useState<'supplier_research' | 'reconciliation'>('supplier_research');
 
@@ -170,6 +170,31 @@ export function BusinessPage() {
 
   return (
     <div className="page" id="business-page">
+      {/* ── Employer/Business tools banner ── */}
+      <div className="employer-tools-banner">
+        <div className="employer-tools-label">
+          <Building2 style={{ width: 15, height: 15 }} />
+          <span>Employer &amp; Business Tools</span>
+        </div>
+        <div className="employer-tools-links">
+          {[
+            { id: 'pay',        icon: <Send style={{ width: 13, height: 13 }} />,      label: 'Pay' },
+            { id: 'shield',     icon: <Shield style={{ width: 13, height: 13 }} />,    label: 'Shield' },
+            { id: 'connectors', icon: <Landmark style={{ width: 13, height: 13 }} />, label: 'Connectors' },
+          ].map((tool) => (
+            <button
+              key={tool.id}
+              className={`employer-tool-btn`}
+              onClick={() => navigateTo(tool.id as any)}
+              id={`employer-tool-${tool.id}`}
+            >
+              {tool.icon}
+              {tool.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="page-header">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', flexWrap: 'wrap', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

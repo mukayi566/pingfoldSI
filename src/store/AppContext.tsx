@@ -25,6 +25,7 @@ import { INITIAL_CHAT_LOGS } from '../data/adminMessagesData';
 export interface AppState {
   activeModule: AppModule;
   sidebarOpen: boolean;
+  mobileSidebarOpen: boolean;
   messages: ChatMessage[];
   chatLogs: ChatMessage[];
   auditLog: AuditEvent[];
@@ -61,6 +62,7 @@ const INITIAL_PAYMENT_FORM: PaymentFormData = {
 const initialState: AppState = {
   activeModule: 'home',
   sidebarOpen: false,
+  mobileSidebarOpen: false,
   messages: [],
   chatLogs: INITIAL_CHAT_LOGS,
   auditLog: [],
@@ -85,6 +87,8 @@ type Action =
   | { type: 'SET_MODULE'; module: AppModule }
   | { type: 'TOGGLE_SIDEBAR' }
   | { type: 'SET_SIDEBAR'; open: boolean }
+  | { type: 'TOGGLE_MOBILE_SIDEBAR' }
+  | { type: 'SET_MOBILE_SIDEBAR'; open: boolean }
   | { type: 'ADD_MESSAGE'; message: ChatMessage }
   | { type: 'CLEAR_CHAT_LOGS' }
   | { type: 'SEED_CHAT_LOGS'; logs: ChatMessage[] }
@@ -115,6 +119,10 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, sidebarOpen: !state.sidebarOpen };
     case 'SET_SIDEBAR':
       return { ...state, sidebarOpen: action.open };
+    case 'TOGGLE_MOBILE_SIDEBAR':
+      return { ...state, mobileSidebarOpen: !state.mobileSidebarOpen };
+    case 'SET_MOBILE_SIDEBAR':
+      return { ...state, mobileSidebarOpen: action.open };
     case 'ADD_MESSAGE':
       return {
         ...state,
@@ -315,6 +323,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const navigateTo = useCallback((module: AppModule) => {
     dispatch({ type: 'SET_MODULE', module });
     dispatch({ type: 'SET_SIDEBAR', open: false });
+    dispatch({ type: 'SET_MOBILE_SIDEBAR', open: false });
   }, []);
 
   return (

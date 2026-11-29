@@ -2,7 +2,7 @@
 // TopBar Component with Multi-Language Switcher
 // ============================================================
 import { useState, useRef, useEffect } from 'react';
-import { Bell, Settings, Globe, Check, ChevronDown } from 'lucide-react';
+import { Bell, Settings, Globe, Check, ChevronDown, Menu } from 'lucide-react';
 import { Logo } from './Logo';
 import { useApp } from '../store/AppContext';
 import { useTranslation } from '../i18n/LanguageContext';
@@ -39,24 +39,34 @@ export function TopBar() {
   }, [langMenuOpen]);
 
   const activeModuleTitle =
-    t.topbar.moduleTitles[state.activeModule as keyof typeof t.topbar.moduleTitles] ||
-    (state.activeModule === 'home' ? '' : 'PingFold');
+    t.topbar.moduleTitles[state.activeModule as keyof typeof t.topbar.moduleTitles] ??
+    'PingFold';
 
   return (
     <header className="topbar" role="banner">
       <div className="topbar-left">
+        <button
+          className="btn-icon mobile-menu-btn"
+          onClick={() => dispatch({ type: 'TOGGLE_MOBILE_SIDEBAR' })}
+          aria-label="Open mobile navigation menu"
+          title="Menu"
+          type="button"
+        >
+          <Menu style={{ width: 20, height: 20 }} />
+        </button>
+
         {state.activeModule === 'home' ? (
           <Logo size="sm" />
         ) : (
-          <span style={{ fontWeight: 600, fontSize: '1rem', color: 'var(--pf-navy)' }}>
-            {activeModuleTitle}
+          <span className="topbar-module-title" style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--pf-navy)' }}>
+            {activeModuleTitle || 'PingFold'}
           </span>
         )}
       </div>
 
       <div className="topbar-right">
-        {/* Language Selector Dropdown */}
-        <div className="topbar-lang-dropdown-wrap" ref={langMenuRef}>
+        {/* Language Selector Dropdown (Desktop only - on mobile it moves to the sidebar) */}
+        <div className="topbar-lang-dropdown-wrap desktop-only" ref={langMenuRef}>
           <button
             className={`topbar-lang-btn ${langMenuOpen ? 'active' : ''}`}
             onClick={() => setLangMenuOpen((prev) => !prev)}
