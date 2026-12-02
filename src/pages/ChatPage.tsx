@@ -337,7 +337,7 @@ export function ChatPage() {
               <div ref={messagesEndRef} />
             </div>
 
-            {/* AI Action shortcuts when chatting with PingFold AI */}
+            {/* AI Action shortcuts when chatting with  */}
             {activeThread.id === 'chat-pingfold-ai' && aiActions.length > 0 && (
               <div className="chat-ai-actions-bar">
                 {aiActions.map((act) => (

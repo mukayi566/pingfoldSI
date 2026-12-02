@@ -7,7 +7,7 @@ import type { ChatThread } from '../types';
 export const INITIAL_CHAT_THREADS: ChatThread[] = [
   {
     id: 'chat-pingfold-ai',
-    participantName: 'PingFold AI Assistant',
+    participantName: 'PingFold Assistant',
     participantRole: '✨ AI Guide · Access All Pages',
     location: 'All of Zambia',
     category: 'service',

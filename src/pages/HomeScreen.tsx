@@ -5,7 +5,7 @@
 // Youth features: service posts, micro-courses, tag along
 // ============================================================
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Send, Mic, MicOff, Search, Briefcase, FileText, Zap, Sparkles, UserPlus, BookOpen, Users, PlusCircle, MessageCircle } from 'lucide-react';
+import { Send, Mic, MicOff, Search, Sparkles, UserPlus, BookOpen, Users, PlusCircle, MessageCircle, MapPin } from 'lucide-react';
 import { Logo } from '../components/Logo';
 import { OpportunityCard } from '../components/OpportunityCard';
 import { SignUpModal } from '../components/SignUpModal';
@@ -17,13 +17,12 @@ import { LinkifiedText } from '../components/LinkifiedText';
 import { useApp } from '../store/AppContext';
 import { useTranslation } from '../i18n/LanguageContext';
 import {
-  EXAMPLE_PROMPTS,
   type Opportunity,
 } from '../data/opportunitiesData';
 import {
   ILLUSTRATIVE_SERVICE_POSTS,
 } from '../data/microCoursesData';
-import { routeAiQuery, type AiActionTarget, type AiChatResponse } from '../utils/aiRouter';
+import { askMainAgent, type AiActionTarget, type AiChatResponse } from '../utils/aiRouter';
 
 // ── Typing indicator ──────────────────────────────────────────
 function TypingIndicator() {
@@ -36,24 +35,15 @@ function TypingIndicator() {
   );
 }
 
-// ── Prompt chip icons ─────────────────────────────────────────
-const CHIP_ICONS = [
-  <Search key="s" style={{ width: 13, height: 13 }} />,
-  <Briefcase key="b" style={{ width: 13, height: 13 }} />,
-  <Zap key="z" style={{ width: 13, height: 13 }} />,
-  <FileText key="f" style={{ width: 13, height: 13 }} />,
-];
-
 // ── Quick Work Category Badges ───────────────────────────────
-const POPULAR_QUICK_SEARCHES = [
-  { label: '🧹 Cleaning', query: 'cleaning' },
-  { label: '🧺 Laundry & Ironing', query: 'laundry' },
-  { label: '🍳 Cooking & Catering', query: 'cooking' },
+const QUICK_CATEGORIES = [
+  { label: '🧹 Cleaning', query: 'cleaning piece jobs near me' },
+  { label: '🧺 Laundry & Ironing', query: 'laundry ironing gig work' },
+  { label: '🍳 Cooking & Catering', query: 'cooking catering piece jobs Lusaka' },
   { label: '🌱 Gardening', query: 'gardening' },
   { label: '🚚 Delivery', query: 'delivery' },
-  { label: '🛡️ Security', query: 'security' },
   { label: '🔧 Fundi & Trades', query: 'fundi repair plumbing' },
-  { label: '🏛️ Tenders', query: 'tender' },
+  { label: '🏛️ Tenders & Contracts', query: 'government tenders open now' },
 ];
 
 // ── Voice waveform (reused from original) ─────────────────────
@@ -181,42 +171,67 @@ export function HomeScreen() {
     }
   }, [navigateTo, openBrowser]);
 
+  const historyRef = useRef<Array<{ role: 'user' | 'assistant'; content: string }>>([]);
+  const searchSeqRef = useRef(0);
+
   // ── Run AI chat / search ────────────────────────────────────
   const runSearch = useCallback((text: string) => {
     if (!text.trim()) return;
     const q = text.trim();
+    const seq = ++searchSeqRef.current;
     setCurrentQuery(q);
     setPhase('animating');
     setFilterType('all');
 
-    // After pill animation (~600ms), show typing indicator
-    setTimeout(() => {
-      setPhase('searching');
-
-      // Simulate AI thinking latency (~900ms)
+    const animDone = new Promise<void>((resolve) => {
       setTimeout(() => {
-        const res = routeAiQuery(q);
-        setAiResponse(res);
-        setResults(res.opportunities);
-        setPhase('results');
-      }, 900);
-    }, 620);
-  }, []);
+        if (seq === searchSeqRef.current) setPhase('searching');
+        resolve();
+      }, 450);
+    });
+
+    const aiPromise = askMainAgent(q, historyRef.current);
+
+    void Promise.all([animDone, aiPromise]).then(([, res]) => {
+      if (seq !== searchSeqRef.current) return;
+      historyRef.current = [
+        ...historyRef.current.slice(-4),
+        { role: 'user', content: q },
+        { role: 'assistant', content: res.reply },
+      ];
+      setAiResponse(res);
+      setResults(res.opportunities);
+      setPhase('results');
+      if (res.autoOpenUrl) {
+        openBrowser(res.autoOpenUrl);
+      }
+    });
+  }, [openBrowser]);
 
   // ── Follow-up AI chat ───────────────────────────────────────
   const runFollowUp = useCallback((text: string) => {
     if (!text.trim()) return;
     const nextQ = text.trim();
+    const seq = ++searchSeqRef.current;
     setCurrentQuery(nextQ);
     setFollowUp('');
     setPhase('searching');
-    setTimeout(() => {
-      const res = routeAiQuery(nextQ);
+
+    void askMainAgent(nextQ, historyRef.current).then((res) => {
+      if (seq !== searchSeqRef.current) return;
+      historyRef.current = [
+        ...historyRef.current.slice(-4),
+        { role: 'user', content: nextQ },
+        { role: 'assistant', content: res.reply },
+      ];
       setAiResponse(res);
       setResults(res.opportunities);
       setPhase('results');
-    }, 800);
-  }, []);
+      if (res.autoOpenUrl) {
+        openBrowser(res.autoOpenUrl);
+      }
+    });
+  }, [openBrowser]);
 
   // ── Voice ────────────────────────────────────────────────────
   const stopAudio = useCallback(() => {
@@ -285,81 +300,71 @@ export function HomeScreen() {
   if (phase === 'idle') {
     return (
       <div className="opp-idle-screen">
-        {/* Top bar CTA for Sign-up & Messages */}
-        <div className="opp-top-cta" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <button
-            onClick={() => navigateTo('messages')}
-            className="btn btn-secondary btn-sm"
-            style={{ borderRadius: 20, gap: 6, fontSize: '0.8rem' }}
-          >
-            <MessageCircle style={{ width: 14, height: 14, color: 'var(--pf-blue)' }} />
-            <span>Messages</span>
-          </button>
-          <button
-            onClick={() => setIsSignUpOpen(true)}
-            className="btn btn-secondary btn-sm"
-            style={{ borderRadius: 20, gap: 6, fontSize: '0.8rem' }}
-          >
-            <UserPlus style={{ width: 14, height: 14, color: 'var(--pf-blue)' }} />
-            <span>Sign Up / Post a Job</span>
-          </button>
-        </div>
+        {/* Clean Top Bar: Segmented Mode Switch + Account/Chat Actions */}
+        <header className="opp-top-bar">
+          <div className="home-tab-row" role="tablist" aria-label="Home mode">
+            <button
+              role="tab"
+              aria-selected={homeTab === 'search'}
+              className={`home-tab-btn ${homeTab === 'search' ? 'home-tab-btn--active' : ''}`}
+              onClick={() => setHomeTab('search')}
+            >
+              <Search style={{ width: 14, height: 14 }} />
+              <span>Find Opportunities</span>
+            </button>
+            <button
+              role="tab"
+              aria-selected={homeTab === 'services'}
+              className={`home-tab-btn ${homeTab === 'services' ? 'home-tab-btn--active' : ''}`}
+              onClick={() => setHomeTab('services')}
+            >
+              <Users style={{ width: 14, height: 14 }} />
+              <span>Browse Workers</span>
+            </button>
+          </div>
 
-        {/* Home mode tabs */}
-        <div className="home-tab-row">
-          <button
-            className={`home-tab-btn ${homeTab === 'search' ? 'home-tab-btn--active' : ''}`}
-            onClick={() => setHomeTab('search')}
-          >
-            <Search style={{ width: 14, height: 14 }} /> Find Opportunities
-          </button>
-          <button
-            className={`home-tab-btn ${homeTab === 'services' ? 'home-tab-btn--active' : ''}`}
-            onClick={() => setHomeTab('services')}
-          >
-            <Users style={{ width: 14, height: 14 }} /> Browse Workers
-          </button>
-        </div>
+          <div className="opp-top-cta">
+            <button
+              onClick={() => navigateTo('messages')}
+              className="opp-header-btn"
+            >
+              <MessageCircle style={{ width: 14, height: 14, color: 'var(--pf-blue)' }} />
+              <span>Messages</span>
+            </button>
+            <button
+              onClick={() => setIsSignUpOpen(true)}
+              className="opp-header-btn opp-header-btn--primary"
+            >
+              <UserPlus style={{ width: 14, height: 14 }} />
+              <span>Sign Up / Post a Job</span>
+            </button>
+          </div>
+        </header>
 
-        {/* Greeting */}
-        <div className="opp-greeting-wrap">
-          <Logo size="lg" />
+        {/* Main Hero / Content */}
+        <div className={`opp-greeting-wrap ${homeTab === 'services' ? 'opp-greeting-wrap--wide' : ''}`}>
+          <div className="opp-hero-brand">
+            <Logo size="lg" />
+          </div>
+
           <h1 className="opp-greeting-title">{t.home.title}</h1>
 
           {homeTab === 'search' ? (
             <>
               <p className="opp-greeting-sub">
-                Find cleaning, laundry, domestic piece jobs, casual work, full-time roles, tenders and contracts across Zambia.
+                Piece jobs, domestic work, full-time roles, and tenders across Zambia — matched near you.
               </p>
 
-              {/* Example prompt chips */}
-              <div className="opp-chips">
-                {EXAMPLE_PROMPTS.map((p, i) => (
-                  <button
-                    key={p.prompt}
-                    className="opp-chip"
-                    onClick={() => { setQuery(p.prompt); runSearch(p.prompt); }}
-                    id={`opp-chip-${i}`}
-                  >
-                    {CHIP_ICONS[i % CHIP_ICONS.length]}
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Popular Categories Shortcut */}
-              <div style={{ marginTop: 24, textAlign: 'center' }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--pf-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Instant piece-work searches
-                </span>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center', marginTop: 10, maxWidth: 640 }}>
-                  {POPULAR_QUICK_SEARCHES.map((cat) => (
+              {/* Single Curated Quick-Search Row */}
+              <div className="opp-chips-section">
+                <div className="opp-chips">
+                  {QUICK_CATEGORIES.map((cat, i) => (
                     <button
                       key={cat.label}
                       type="button"
-                      onClick={() => { setQuery(cat.query); runSearch(cat.query); }}
                       className="opp-chip"
-                      style={{ fontSize: '0.8rem', padding: '5px 12px', background: 'var(--pf-surface-2)', border: '1px solid var(--pf-border)' }}
+                      onClick={() => { setQuery(cat.query); runSearch(cat.query); }}
+                      id={`opp-chip-${i}`}
                     >
                       {cat.label}
                     </button>
@@ -367,32 +372,41 @@ export function HomeScreen() {
                 </div>
               </div>
 
-              {/* Youth action buttons */}
-              <div className="youth-action-row">
+              {/* Refined Quick Actions Strip */}
+              <div className="youth-action-row" aria-label="Quick actions">
                 <button className="youth-action-btn" onClick={() => setIsPostServiceOpen(true)}>
-                  <PlusCircle style={{ width: 15, height: 15 }} />
-                  Post My Service
+                  <span className="youth-action-icon">
+                    <PlusCircle style={{ width: 15, height: 15 }} />
+                  </span>
+                  <span>Post My Service</span>
                 </button>
                 <button className="youth-action-btn" onClick={() => setIsCourseOpen(true)}>
-                  <BookOpen style={{ width: 15, height: 15 }} />
-                  Free Courses
+                  <span className="youth-action-icon">
+                    <BookOpen style={{ width: 15, height: 15 }} />
+                  </span>
+                  <span>Free Courses</span>
                 </button>
                 <button className="youth-action-btn" onClick={() => setIsTagAlongOpen(true)}>
-                  <Users style={{ width: 15, height: 15 }} />
-                  Tag Along
+                  <span className="youth-action-icon">
+                    <Users style={{ width: 15, height: 15 }} />
+                  </span>
+                  <span>Tag Along</span>
                 </button>
               </div>
 
-              {/* Proximity notice */}
+              {/* Subtle Proximity Caption */}
               <div className="proximity-notice">
-                📍 Jobs notify workers <strong>nearest first</strong>, then expand to your city and province
+                <MapPin style={{ width: 13, height: 13, color: 'var(--pf-blue)', flexShrink: 0 }} />
+                <span>
+                  Notifies workers <strong>nearest first</strong>, then expands city-wide
+                </span>
               </div>
             </>
           ) : (
             /* Browse Workers tab */
             <>
               <p className="opp-greeting-sub">
-                Browse youth workers available near you — cleaning, hair, gardening, delivery and more.
+                Browse vetted youth workers available near you for cleaning, hair, gardening, delivery and more.
               </p>
               <div className="svc-posts-grid">
                 {ILLUSTRATIVE_SERVICE_POSTS.map((post, idx) => (
@@ -403,9 +417,9 @@ export function HomeScreen() {
                   />
                 ))}
               </div>
-              <button className="youth-action-btn" style={{ margin: '16px auto 0' }} onClick={() => setIsPostServiceOpen(true)}>
+              <button className="youth-action-btn youth-action-btn--cta" style={{ marginTop: 20 }} onClick={() => setIsPostServiceOpen(true)}>
                 <PlusCircle style={{ width: 15, height: 15 }} />
-                Post Your Own Service
+                <span>Post Your Own Service</span>
               </button>
             </>
           )}
@@ -426,7 +440,7 @@ export function HomeScreen() {
               <input
                 ref={inputRef}
                 className="opp-input-field"
-                placeholder="Ask PingFold AI for piece jobs, courses, collaborations, Shield, Pay, or any page…"
+                placeholder="Ask PingFold AI for piece jobs, courses, collaborations, or any page…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') runSearch(query); }}
@@ -505,7 +519,7 @@ export function HomeScreen() {
               <div className="ai-assistant-card">
                 <div className="ai-assistant-header">
                   <span className="ai-assistant-badge">
-                    <Sparkles style={{ width: 13, height: 13 }} /> PingFold AI
+                    <Sparkles style={{ width: 13, height: 13 }} /> PingFold
                   </span>
                   <span className="opp-illustrative-notice">{t.home.illustrativeNotice}</span>
                 </div>
@@ -650,7 +664,7 @@ export function HomeScreen() {
                       No exact match in this filter
                     </h3>
                     <p style={{ color: 'var(--pf-text-secondary)', fontSize: '0.875rem', marginBottom: 16 }}>
-                      Try switching to "All" or ask PingFold AI for another feature.
+                      Try switching to "All" or ask PingFold for another feature.
                     </p>
                     <button className="btn btn-secondary btn-sm" onClick={() => setFilterType('all')}>
                       Show all results ({results.length})
@@ -689,7 +703,7 @@ export function HomeScreen() {
                   className="opp-send-btn"
                   onClick={() => runFollowUp(followUp)}
                   disabled={!followUp.trim()}
-                  aria-label="Send to PingFold AI"
+                  aria-label="Send to PingFold"
                 >
                   <Send style={{ width: 16, height: 16 }} />
                 </button>

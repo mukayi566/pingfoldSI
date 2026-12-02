@@ -5662,21 +5662,80 @@ p  { line-height: 1.65; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
   min-height: calc(100vh - 64px);
-  padding: 0 20px 100px;
+  padding: 0 24px 112px;
+  background:
+    radial-gradient(680px 320px at 50% 8%, rgba(23, 105, 255, 0.06), transparent 70%);
+}
+
+.opp-top-bar {
+  width: 100%;
+  max-width: 1040px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  flex-wrap: wrap;
+}
+
+.opp-header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--pf-border);
+  background: var(--pf-surface);
+  color: var(--pf-text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.15s, background 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.opp-header-btn:hover {
+  border-color: var(--pf-border-hover);
+  background: var(--pf-surface-2);
+  transform: translateY(-1px);
+}
+
+.opp-header-btn--primary {
+  background: var(--pf-navy);
+  border-color: var(--pf-navy);
+  color: #fff;
+}
+
+.opp-header-btn--primary:hover {
+  background: #1d2939;
+  border-color: #1d2939;
+  color: #fff;
 }
 
 .opp-greeting-wrap {
   flex: 1;
+  width: 100%;
+  max-width: 660px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 16px;
-  padding-top: 60px;
+  gap: 14px;
+  padding: 36px 0 24px;
   animation: opp-fade-in 0.4s ease both;
+}
+
+.opp-greeting-wrap--wide {
+  max-width: 940px;
+  justify-content: flex-start;
+  padding-top: 28px;
+}
+
+.opp-hero-brand {
+  margin-bottom: 2px;
 }
 
 @keyframes opp-fade-in {
@@ -5685,43 +5744,48 @@ p  { line-height: 1.65; }
 }
 
 .opp-greeting-title {
-  font-size: clamp(1.5rem, 4vw, 2.25rem);
-  font-weight: 300;
+  font-size: clamp(1.65rem, 3.8vw, 2.35rem);
+  font-weight: 500;
   letter-spacing: -0.03em;
   color: var(--pf-navy);
-  line-height: 1.25;
-  max-width: 600px;
+  line-height: 1.2;
+  max-width: 580px;
 }
 
 .opp-greeting-sub {
-  font-size: 1rem;
+  font-size: 0.96875rem;
   color: var(--pf-text-secondary);
   max-width: 480px;
   line-height: 1.6;
 }
 
 /* ── Prompt chips ─────────────────────────────────────────── */
+.opp-chips-section {
+  width: 100%;
+  margin-top: 8px;
+}
+
 .opp-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   justify-content: center;
-  margin-top: 8px;
 }
 
 .opp-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 16px;
-  border-radius: 24px;
-  border: 1.5px solid var(--pf-border);
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--pf-border);
   background: var(--pf-surface);
   color: var(--pf-text);
-  font-size: 0.875rem;
+  font-size: 0.8375rem;
   font-weight: 500;
   cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.16s, box-shadow 0.16s, background 0.16s, transform 0.16s, color 0.16s;
   font-family: inherit;
 }
 
@@ -5729,7 +5793,8 @@ p  { line-height: 1.65; }
   border-color: var(--pf-blue);
   background: var(--pf-blue-50);
   color: var(--pf-blue);
-  box-shadow: 0 2px 8px rgba(23, 105, 255, 0.12);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(23, 105, 255, 0.12);
 }
 
 /* ── Shared input pill ────────────────────────────────────── */
@@ -5737,11 +5802,12 @@ p  { line-height: 1.65; }
   display: flex;
   align-items: center;
   gap: 8px;
-  background: var(--pf-surface);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
   border: 1.5px solid var(--pf-border);
   border-radius: 50px;
-  padding: 8px 10px 8px 18px;
-  box-shadow: var(--shadow-md);
+  padding: 8px 10px 8px 20px;
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08), 0 2px 6px rgba(16, 24, 40, 0.04);
   transition: border-color 0.2s, box-shadow 0.2s;
   width: 100%;
   max-width: 640px;
@@ -6242,16 +6308,28 @@ p  { line-height: 1.65; }
 
 /* ── Utility Visibility Classes ───────────────────────────── */
 .opp-top-cta {
-  width: 100%;
   display: flex;
-  justify-content: flex-end;
-  padding-top: 14px;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 680px) {
+  .opp-top-bar {
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 10px;
+    padding-top: 12px;
+  }
+
+  .opp-top-cta {
+    width: 100%;
+    justify-content: flex-end;
+  }
 }
 
 @media (max-width: 480px) {
   .opp-top-cta {
     justify-content: center;
-    padding-top: 10px;
   }
 }
 
@@ -6850,62 +6928,94 @@ p  { line-height: 1.65; }
    tag along, star ratings, post-service wizard
    ============================================================ */
 
-/* ── Home tab row ─────────────────────────────────────────── */
+/* ── Home tab row (segmented pill) ────────────────────────── */
 .home-tab-row {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  margin: 10px auto 4px;
-  padding: 0 16px;
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--pf-surface-2);
+  border: 1px solid var(--pf-border);
 }
 .home-tab-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 18px;
-  border-radius: 24px;
-  border: 1.5px solid var(--pf-border);
-  background: var(--pf-surface-2);
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
   color: var(--pf-text-secondary);
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
+  font-family: inherit;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.18s var(--ease-smooth);
 }
 .home-tab-btn--active {
-  background: var(--pf-blue);
-  color: #fff;
-  border-color: var(--pf-blue);
+  background: var(--pf-surface);
+  color: var(--pf-navy);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
 }
 .home-tab-btn:hover:not(.home-tab-btn--active) {
-  border-color: var(--pf-blue);
-  color: var(--pf-blue);
+  color: var(--pf-text);
 }
 
 /* ── Youth action buttons row ─────────────────────────────── */
 .youth-action-row {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   justify-content: center;
   flex-wrap: wrap;
-  margin-top: 20px;
+  margin-top: 14px;
 }
 .youth-action-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 9px 16px;
-  border-radius: 24px;
-  border: 1.5px solid var(--pf-blue);
-  background: var(--pf-blue-tint, rgba(23,105,255,0.08));
-  color: var(--pf-blue);
+  gap: 8px;
+  padding: 7px 14px 7px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--pf-border);
+  background: var(--pf-surface);
+  color: var(--pf-text);
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
+  font-family: inherit;
   cursor: pointer;
-  transition: all 0.18s;
+  box-shadow: var(--shadow-xs);
+  transition: all 0.18s var(--ease-smooth);
+}
+.youth-action-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--pf-blue-50);
+  color: var(--pf-blue);
+  transition: background 0.18s, color 0.18s;
 }
 .youth-action-btn:hover {
+  border-color: var(--pf-blue);
+  color: var(--pf-blue);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(23, 105, 255, 0.1);
+}
+.youth-action-btn:hover .youth-action-icon {
   background: var(--pf-blue);
+  color: #fff;
+}
+.youth-action-btn--cta {
+  padding: 9px 18px;
+  background: var(--pf-blue);
+  border-color: var(--pf-blue);
+  color: #fff;
+}
+.youth-action-btn--cta:hover {
+  background: var(--pf-blue-600);
+  border-color: var(--pf-blue-600);
   color: #fff;
 }
 
@@ -6914,11 +7024,8 @@ p  { line-height: 1.65; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 18px;
-  padding: 8px 14px;
-  background: rgba(23,105,255,0.07);
-  border: 1px solid rgba(23,105,255,0.18);
-  border-radius: 10px;
+  margin-top: 8px;
+  padding: 4px 10px;
   font-size: 0.78rem;
   color: var(--pf-text-secondary);
   text-align: center;

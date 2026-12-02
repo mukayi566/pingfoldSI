@@ -32,6 +32,7 @@ export interface AiChatResponse {
   services: ServicePost[];
   collaborations: CollaborationPost[];
   courses: MicroCourse[];
+  autoOpenUrl?: string;
 }
 
 const ALL_PAGE_ACTIONS: AiActionTarget[] = [
@@ -352,5 +353,67 @@ export function routeAiQuery(rawQuery: string): AiChatResponse {
     collaborations: [],
     courses: [],
   };
+}
+
+const VALID_MODULES = new Set<AppModule>([
+  'home', 'collaborations', 'messages', 'profile', 'shield',
+  'pay', 'business', 'connectors', 'activity', 'settings', 'admin',
+]);
+
+const VALID_MODALS = new Set(['signup', 'courses', 'post_service', 'tag_along']);
+
+function sanitizeActions(raw: unknown): AiActionTarget[] {
+  if (!Array.isArray(raw)) return [];
+  const valid: AiActionTarget[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const a = item as Record<string, unknown>;
+    const label = typeof a.label === 'string' && a.label.trim() ? a.label.trim() : '';
+    if (!label) continue;
+
+    if (a.type === 'navigate' && typeof a.module === 'string' && VALID_MODULES.has(a.module as AppModule)) {
+      valid.push({ type: 'navigate', module: a.module as AppModule, label });
+    } else if (a.type === 'modal' && typeof a.modal === 'string' && VALID_MODALS.has(a.modal)) {
+      valid.push({ type: 'modal', modal: a.modal as 'signup' | 'courses' | 'post_service' | 'tag_along', label });
+    } else if (a.type === 'tab' && a.tab === 'services') {
+      valid.push({ type: 'tab', tab: 'services', label });
+    } else if (a.type === 'browser' && typeof a.url === 'string' && /^https?:\/\//i.test(a.url)) {
+      valid.push({ type: 'browser', url: a.url, label });
+    }
+  }
+  return valid;
+}
+
+export async function askMainAgent(
+  rawQuery: string,
+  history: Array<{ role: 'user' | 'assistant'; content: string }> = [],
+): Promise<AiChatResponse> {
+  const local = routeAiQuery(rawQuery);
+  try {
+    const response = await fetch('/api/ai/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: rawQuery, history }),
+    });
+    if (!response.ok) {
+      return local;
+    }
+    const data = (await response.json()) as {
+      reply?: string;
+      actions?: unknown;
+      autoOpenUrl?: string;
+    };
+    const aiActions = sanitizeActions(data.actions);
+    return {
+      ...local,
+      reply: typeof data.reply === 'string' && data.reply.trim() ? data.reply : local.reply,
+      actions: aiActions.length > 0 ? aiActions : local.actions,
+      autoOpenUrl: typeof data.autoOpenUrl === 'string' && /^https?:\/\//i.test(data.autoOpenUrl)
+        ? data.autoOpenUrl
+        : undefined,
+    };
+  } catch {
+    return local;
+  }
 }
 
