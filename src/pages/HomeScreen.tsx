@@ -329,7 +329,6 @@ export function HomeScreen() {
               className="opp-header-btn"
             >
               <MessageCircle style={{ width: 14, height: 14, color: 'var(--pf-blue)' }} />
-              <span>Messages</span>
             </button>
             <button
               onClick={() => setIsSignUpOpen(true)}
@@ -352,7 +351,7 @@ export function HomeScreen() {
           {homeTab === 'search' ? (
             <>
               <p className="opp-greeting-sub">
-                Piece jobs, domestic work, full-time roles, and tenders across Zambia — matched near you.
+                Piece jobs, domestic work, full-time roles, and tenders across Zambia matched near you.
               </p>
 
               {/* Single Curated Quick-Search Row */}
@@ -440,7 +439,7 @@ export function HomeScreen() {
               <input
                 ref={inputRef}
                 className="opp-input-field"
-                placeholder="Ask PingFold AI for piece jobs, courses, collaborations, or any page…"
+                placeholder=""
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') runSearch(query); }}
@@ -692,7 +691,6 @@ export function HomeScreen() {
                 <input
                   ref={followRef}
                   className="opp-input-field"
-                  placeholder="Chat with PingFold AI — ask for jobs, courses, collaborations, Shield, Pay, or any page…"
                   value={followUp}
                   onChange={(e) => setFollowUp(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') runFollowUp(followUp); }}

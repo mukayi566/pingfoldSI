@@ -239,7 +239,10 @@ export function ProfilePage() {
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
-                  onClick={() => setModalOpen('signup')}
+                  onClick={() => {
+                    setModalOpen('signup');
+                    openBrowser('https://www.zra.org.zm', 'ZRA TPIN Registration');
+                  }}
                 >
                   New Account / TPIN
                 </button>
