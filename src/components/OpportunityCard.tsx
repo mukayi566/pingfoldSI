@@ -3,6 +3,7 @@
 // ============================================================
 import React, { useState } from 'react';
 import { MapPin, Tag, ChevronDown, ChevronUp, Bookmark, ArrowRight, FileText } from 'lucide-react';
+import { LinkifiedText } from './LinkifiedText';
 import type { Opportunity, OpportunityType } from '../data/opportunitiesData';
 
 // ── Format Pay with Period ─────────────────────────────────────
@@ -131,7 +132,7 @@ function DetailSheet({
 
         {/* Body */}
         <p style={{ fontSize: '0.9rem', lineHeight: 1.65, color: '#374151', marginBottom: 16 }}>
-          {opportunity.description}
+          <LinkifiedText text={opportunity.description} />
         </p>
 
         {opportunity.requirements.length > 0 && (

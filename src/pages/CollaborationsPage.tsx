@@ -8,6 +8,7 @@ import {
   Star, MessageSquare, Bookmark, PlusCircle, X, CheckCircle2, Sparkles,
 } from 'lucide-react';
 import { useApp } from '../store/AppContext';
+import { LinkifiedText } from '../components/LinkifiedText';
 import { ILLUSTRATIVE_COLLABORATIONS } from '../data/collaborationsData';
 import type { CollaborationMode, CollaborationPost } from '../types';
 
@@ -33,7 +34,7 @@ const MODE_META: Record<CollaborationMode, { label: string; short: string; color
 };
 
 export function CollaborationsPage() {
-  const { dispatch } = useApp();
+  const { dispatch, openProfile } = useApp();
 
   const [posts, setPosts] = useState<CollaborationPost[]>(ILLUSTRATIVE_COLLABORATIONS);
   const [modeFilter, setModeFilter] = useState<'all' | CollaborationMode>('all');
@@ -243,7 +244,25 @@ export function CollaborationsPage() {
                 <h2 className="collab-card-title">{post.title}</h2>
 
                 <div className="collab-initiator-row">
-                  <strong>{post.initiatorName}</strong>
+                  <button
+                    type="button"
+                    className="svc-worker-link"
+                    style={{ fontWeight: 700 }}
+                    onClick={() =>
+                      openProfile(undefined, {
+                        name: post.initiatorName,
+                        companyName: post.initiatorType === 'business' ? post.initiatorName : undefined,
+                        role: post.initiatorType === 'business' ? 'employer' : 'job_seeker',
+                        location: post.location,
+                        skills: post.skillsNeeded,
+                        stars: post.stars ?? 4.6,
+                        tpin: post.verifiedTpin ? '1002345678' : undefined,
+                        bio: post.description,
+                      })
+                    }
+                  >
+                    {post.initiatorName}
+                  </button>
                   {post.verifiedTpin && (
                     <span className="chat-verified-chip">
                       <ShieldCheck style={{ width: 11, height: 11 }} /> TPIN Verified
@@ -264,7 +283,7 @@ export function CollaborationsPage() {
                   <p className="collab-looking-text">{post.lookingFor}</p>
                 </div>
 
-                <p className="collab-desc">{post.description}</p>
+                <p className="collab-desc"><LinkifiedText text={post.description} /></p>
 
                 <div className="collab-terms-row">
                   <span className="collab-terms-label">Terms:</span>

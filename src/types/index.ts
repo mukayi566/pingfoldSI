@@ -2,7 +2,7 @@
 // PingFold AI – Shared Type Definitions
 // ============================================================
 
-export type AppModule = 'home' | 'messages' | 'collaborations' | 'pay' | 'shield' | 'business' | 'connectors' | 'activity' | 'settings' | 'admin';
+export type AppModule = 'home' | 'messages' | 'collaborations' | 'profile' | 'pay' | 'shield' | 'business' | 'connectors' | 'activity' | 'settings' | 'admin';
 
 // ─── Opportunity Platform ─────────────────────────────────────
 export type OpportunityType = 'job' | 'gig' | 'tender' | 'contract' | 'internship';
@@ -111,11 +111,14 @@ export interface OpportunityProfile {
   phone?: string;
   companyName?: string;
   tpin?: string; // ZRA Tax Payer Identification Number (required for employers)
+  website?: string;
+  bio?: string;
   location?: string;
   locationDetail?: ZambiaLocation;
   certificateStatus?: CertificateStatus;
   skills?: string[];
   stars?: number;
+  reviewCount?: number;
   badge?: WorkerBadge;
   coursesCompleted?: string[];
   tagAlongOpen?: boolean;

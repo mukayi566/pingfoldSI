@@ -4,7 +4,7 @@
 // ============================================================
 import {
   Search, Briefcase, Clock, Settings, LogOut, ChevronLeft, ChevronRight,
-  Building2, X, Globe, Check, MessageCircle, Handshake,
+  Building2, X, Globe, Check, MessageCircle, Handshake, UserCircle,
 } from 'lucide-react';
 import { Logo } from './Logo';
 import { useApp } from '../store/AppContext';
@@ -50,6 +50,7 @@ export function Sidebar() {
       key: 'account',
       title: t.nav.account,
       items: [
+        { id: 'profile' as AppModule, label: 'Profile', icon: <UserCircle /> },
         { id: 'activity' as AppModule, label: t.nav.activity, icon: <Clock /> },
         { id: 'settings' as AppModule, label: t.nav.settings, icon: <Settings /> },
       ],

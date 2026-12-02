@@ -13,6 +13,7 @@ import { ServicePostCard } from '../components/ServicePostCard';
 import { MicroCourseSheet } from '../components/MicroCourseSheet';
 import { PostServiceModal } from '../components/PostServiceModal';
 import { TagAlongModal } from '../components/TagAlongModal';
+import { LinkifiedText } from '../components/LinkifiedText';
 import { useApp } from '../store/AppContext';
 import { useTranslation } from '../i18n/LanguageContext';
 import {
@@ -126,7 +127,7 @@ type Phase =
 // ── Main component ────────────────────────────────────────────
 export function HomeScreen() {
   const { t } = useTranslation();
-  const { navigateTo, dispatch } = useApp();
+  const { navigateTo, dispatch, openBrowser } = useApp();
 
   const [phase, setPhase] = useState<Phase>('idle');
   const [query, setQuery] = useState('');
@@ -175,8 +176,10 @@ export function HomeScreen() {
     } else if (action.type === 'tab') {
       setPhase('idle');
       setHomeTab(action.tab);
+    } else if (action.type === 'browser') {
+      openBrowser(action.url, action.label);
     }
-  }, [navigateTo]);
+  }, [navigateTo, openBrowser]);
 
   // ── Run AI chat / search ────────────────────────────────────
   const runSearch = useCallback((text: string) => {
@@ -452,7 +455,14 @@ export function HomeScreen() {
         </div>
 
         {/* Sign Up Modal */}
-        <SignUpModal isOpen={isSignUpOpen} onClose={() => setIsSignUpOpen(false)} />
+        <SignUpModal
+          isOpen={isSignUpOpen}
+          onClose={() => setIsSignUpOpen(false)}
+          onComplete={(profile) => {
+            dispatch({ type: 'SAVE_MY_PROFILE', profile });
+            navigateTo('profile');
+          }}
+        />
         <MicroCourseSheet isOpen={isCourseOpen} onClose={() => setIsCourseOpen(false)} />
         <PostServiceModal isOpen={isPostServiceOpen} onClose={() => setIsPostServiceOpen(false)} />
         <TagAlongModal isOpen={isTagAlongOpen} onClose={() => setIsTagAlongOpen(false)} mode="request" />
@@ -500,7 +510,7 @@ export function HomeScreen() {
                   <span className="opp-illustrative-notice">{t.home.illustrativeNotice}</span>
                 </div>
                 <p className="ai-assistant-reply">
-                  {aiResponse.reply.replace(/\*\*/g, '')}
+                  <LinkifiedText text={aiResponse.reply.replace(/\*\*/g, '')} />
                 </p>
                 {aiResponse.actions.length > 0 && (
                   <div className="ai-action-chips">
@@ -690,7 +700,14 @@ export function HomeScreen() {
       </div>
 
       {/* Sign Up Modal */}
-      <SignUpModal isOpen={isSignUpOpen} onClose={() => setIsSignUpOpen(false)} />
+      <SignUpModal
+        isOpen={isSignUpOpen}
+        onClose={() => setIsSignUpOpen(false)}
+        onComplete={(profile) => {
+          dispatch({ type: 'SAVE_MY_PROFILE', profile });
+          navigateTo('profile');
+        }}
+      />
       <MicroCourseSheet isOpen={isCourseOpen} onClose={() => setIsCourseOpen(false)} />
       <PostServiceModal isOpen={isPostServiceOpen} onClose={() => setIsPostServiceOpen(false)} />
       <TagAlongModal isOpen={isTagAlongOpen} onClose={() => setIsTagAlongOpen(false)} mode="request" />

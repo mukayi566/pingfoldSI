@@ -22,7 +22,8 @@ import type {
 export type AiActionTarget =
   | { type: 'navigate'; module: AppModule; label: string }
   | { type: 'modal'; modal: 'signup' | 'courses' | 'post_service' | 'tag_along'; label: string }
-  | { type: 'tab'; tab: 'services'; label: string };
+  | { type: 'tab'; tab: 'services'; label: string }
+  | { type: 'browser'; url: string; label: string };
 
 export interface AiChatResponse {
   reply: string;
@@ -36,6 +37,7 @@ export interface AiChatResponse {
 const ALL_PAGE_ACTIONS: AiActionTarget[] = [
   { type: 'navigate', module: 'collaborations', label: '🤝 Collaborations' },
   { type: 'navigate', module: 'messages', label: '💬 Messages' },
+  { type: 'navigate', module: 'profile', label: '🪪 Profiles' },
   { type: 'modal', modal: 'post_service', label: '📣 Post My Service' },
   { type: 'modal', modal: 'courses', label: '🎓 Free Courses' },
   { type: 'modal', modal: 'tag_along', label: '👥 Tag Along' },
@@ -51,6 +53,24 @@ const ALL_PAGE_ACTIONS: AiActionTarget[] = [
 export function routeAiQuery(rawQuery: string): AiChatResponse {
   const q = rawQuery.trim();
   const lower = q.toLowerCase();
+
+  // 0. Direct URL / website request -> Open in PingFold Web Browser
+  const urlMatch = q.match(/(https?:\/\/[^\s]+|www\.[^\s]+)/i);
+  if (urlMatch) {
+    const rawUrl = urlMatch[0].replace(/[.,!?;:)]+$/, '');
+    const normalizedUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+    return {
+      reply: `You can open ${normalizedUrl} directly in the PingFold Web Browser or check it with PingFold Shield first.`,
+      actions: [
+        { type: 'browser', url: normalizedUrl, label: `🌐 Open ${rawUrl.replace(/^https?:\/\//i, '').slice(0, 32)}` },
+        { type: 'navigate', module: 'shield', label: '🛡️ Check Link in Shield' },
+      ],
+      opportunities: [],
+      services: [],
+      collaborations: [],
+      courses: [],
+    };
+  }
 
   // 1. Collaborations (B2B, B2I, I2I)
   if (
@@ -258,7 +278,23 @@ export function routeAiQuery(rawQuery: string): AiChatResponse {
     };
   }
 
-  // 13. Sign Up / Employer ZRA TPIN
+  // 13. Profiles (User, Business, Company)
+  if (/\b(profile|profiles|my profile|company profile|business profile|account details)\b/.test(lower)) {
+    return {
+      reply:
+        'Every user, business, and company on PingFold has a **Profile** showing star ratings, badges, ZRA TPIN verification, skills, completed courses, and Tag Along status.',
+      actions: [
+        { type: 'navigate', module: 'profile', label: '🪪 Open Profile Page' },
+        { type: 'modal', modal: 'signup', label: '✨ Create / Switch Profile' },
+      ],
+      opportunities: [],
+      services: [],
+      collaborations: [],
+      courses: [],
+    };
+  }
+
+  // 14. Sign Up / Employer ZRA TPIN
   if (/\b(sign up|signup|register|tpin|zra|create account|post a job|post job)\b/.test(lower)) {
     return {
       reply:

@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { Star, MapPin, Clock, Users, ChevronDown, ChevronUp, Phone, MessageSquare } from 'lucide-react';
 import { useApp } from '../store/AppContext';
+import { LinkifiedText } from './LinkifiedText';
 import type { ServicePost, WorkerBadge } from '../types';
 import { BADGE_LABELS } from '../types';
 
@@ -56,7 +57,7 @@ function formatPrice(post: ServicePost) {
 }
 
 export function ServicePostCard({ post, style }: ServicePostCardProps) {
-  const { dispatch } = useApp();
+  const { dispatch, openProfile } = useApp();
   const [expanded, setExpanded] = useState(false);
   const cert = CERT_LABEL[post.certificateStatus];
   const badgeLabel = BADGE_LABELS[post.workerBadge as WorkerBadge];
@@ -75,7 +76,26 @@ export function ServicePostCard({ post, style }: ServicePostCardProps) {
           {post.workerName.split(' ')[0][0]}
         </div>
         <div className="svc-card-identity">
-          <span className="svc-worker-name">{post.workerName}</span>
+          <button
+            type="button"
+            className="svc-worker-name svc-worker-link"
+            onClick={() =>
+              openProfile(post.workerId, {
+                name: post.workerName,
+                role: 'job_seeker',
+                location: locationLabel,
+                stars: post.workerStars,
+                reviewCount: post.reviewCount,
+                badge: post.workerBadge,
+                certificateStatus: post.certificateStatus,
+                coursesCompleted: post.courseBadges,
+                skills: post.tags,
+                bio: post.description,
+              })
+            }
+          >
+            {post.workerName}
+          </button>
           <div className="svc-worker-meta">
             <StarRating value={post.workerStars} />
             <span className="svc-badge-pill">{badgeLabel}</span>
@@ -152,7 +172,7 @@ export function ServicePostCard({ post, style }: ServicePostCardProps) {
 
       {expanded && (
         <div className="svc-expanded">
-          <p className="svc-description">{post.description}</p>
+          <p className="svc-description"><LinkifiedText text={post.description} /></p>
 
           <div className="svc-action-row">
             <a

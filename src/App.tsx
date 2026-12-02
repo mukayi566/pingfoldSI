@@ -1,14 +1,16 @@
 // ============================================================
 // PingFold AI – Main Application Shell
 // ============================================================
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AppProvider, useApp } from './store/AppContext';
 import { LanguageProvider, useTranslation } from './i18n/LanguageContext';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
+import { InAppBrowserModal } from './components/InAppBrowserModal';
 import { HomeScreen } from './pages/HomeScreen';
 import { ChatPage } from './pages/ChatPage';
 import { CollaborationsPage } from './pages/CollaborationsPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { ShieldPage } from './pages/ShieldPage';
 import { PayPage } from './pages/PayPage';
 import { BusinessPage } from './pages/BusinessPage';
@@ -49,6 +51,7 @@ function PageRouter() {
       {module === 'home'           && <HomeScreen />}
       {module === 'collaborations' && <CollaborationsPage />}
       {module === 'messages'       && <ChatPage />}
+      {module === 'profile'        && <ProfilePage />}
       {module === 'shield'         && <ShieldPage />}
       {module === 'pay'        && <PayPage />}
       {module === 'business'   && <BusinessPage />}
@@ -61,8 +64,33 @@ function PageRouter() {
 }
 
 function AppShell() {
-  const { state, navigateTo } = useApp();
+  const { state, navigateTo, openBrowser } = useApp();
   const collapsed = state.sidebarOpen; // sidebarOpen now means collapsed
+  const [browserMaximized, setBrowserMaximized] = useState(false);
+  const hasSplitBrowser = Boolean(state.browserUrl);
+
+  // Reset maximize when browser closes
+  useEffect(() => {
+    if (!state.browserUrl) setBrowserMaximized(false);
+  }, [state.browserUrl]);
+
+  // Intercept external <a href="http..."> links anywhere in the app
+  // so they open inside PingFold's built-in web browser.
+  useEffect(() => {
+    const handleGlobalLinkClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest('a') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      if (anchor.dataset.bypassInapp === 'true') return;
+      const href = anchor.getAttribute('href');
+      if (!href || !/^https?:\/\//i.test(href)) return;
+      e.preventDefault();
+      openBrowser(href, anchor.textContent?.trim() || undefined);
+    };
+    document.addEventListener('click', handleGlobalLinkClick);
+    return () => document.removeEventListener('click', handleGlobalLinkClick);
+  }, [openBrowser]);
 
   // Secure sublink direct hash access (#admin)
   useEffect(() => {
@@ -87,18 +115,23 @@ function AppShell() {
       <div className="admin-standalone-app">
         <LanguageSync />
         <AdminPage />
+        <InAppBrowserModal />
       </div>
     );
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${hasSplitBrowser ? ' has-split-browser' : ''}`}>
       <LanguageSync />
       <Sidebar />
       <div className={`main-area${collapsed ? ' sidebar-collapsed' : ''}`}>
         <TopBar />
         <PageRouter />
       </div>
+      <InAppBrowserModal
+        maximized={browserMaximized}
+        onToggleMaximize={() => setBrowserMaximized((m) => !m)}
+      />
     </div>
   );
 }

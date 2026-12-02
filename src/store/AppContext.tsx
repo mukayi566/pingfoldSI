@@ -8,6 +8,7 @@ import type {
   ChatMessage,
   ChatThread,
   DirectMessage,
+  OpportunityProfile,
   AuditEvent,
   AuditEventType,
   AppSettings,
@@ -23,6 +24,7 @@ import { DEFAULT_SETTINGS, generateId } from '../data/demoData';
 import { INITIAL_CONNECTORS } from '../data/connectorsData';
 import { INITIAL_CHAT_LOGS } from '../data/adminMessagesData';
 import { INITIAL_CHAT_THREADS } from '../data/chatThreadsData';
+import { DEFAULT_MY_PROFILE, ILLUSTRATIVE_PROFILES } from '../data/profilesData';
 
 // ─── State ────────────────────────────────────────────────────
 export interface AppState {
@@ -54,6 +56,13 @@ export interface AppState {
   // Direct Chatting Page
   chatThreads: ChatThread[];
   activeChatThreadId: string | null;
+  // In-App Web Browser
+  browserUrl: string | null;
+  browserTitle: string | null;
+  // Profiles (Users, Businesses, Companies)
+  currentProfile: OpportunityProfile;
+  profilesDirectory: OpportunityProfile[];
+  viewingProfileId: string | null;
 }
 
 const INITIAL_PAYMENT_FORM: PaymentFormData = {
@@ -88,6 +97,11 @@ const initialState: AppState = {
   detailPanelContent: null,
   chatThreads: INITIAL_CHAT_THREADS,
   activeChatThreadId: INITIAL_CHAT_THREADS[0]?.id ?? null,
+  browserUrl: null,
+  browserTitle: null,
+  currentProfile: DEFAULT_MY_PROFILE,
+  profilesDirectory: ILLUSTRATIVE_PROFILES,
+  viewingProfileId: null,
 };
 
 // ─── Actions ──────────────────────────────────────────────────
@@ -120,6 +134,10 @@ type Action =
   | { type: 'SET_ACTIVE_CHAT'; threadId: string | null }
   | { type: 'SEND_DIRECT_MESSAGE'; threadId: string; message: DirectMessage }
   | { type: 'OPEN_CHAT_WITH'; thread: Omit<ChatThread, 'messages' | 'unreadCount'>; initialPrompt?: string }
+  | { type: 'OPEN_BROWSER'; url: string; title?: string }
+  | { type: 'CLOSE_BROWSER' }
+  | { type: 'SAVE_MY_PROFILE'; profile: OpportunityProfile }
+  | { type: 'OPEN_PROFILE'; profileId?: string; fallbackProfile?: Partial<OpportunityProfile> }
   | { type: 'RESET_DEMO' };
 
 function reducer(state: AppState, action: Action): AppState {
@@ -300,6 +318,79 @@ function reducer(state: AppState, action: Action): AppState {
         chatThreads: [newThread, ...state.chatThreads],
       };
     }
+    case 'OPEN_BROWSER':
+      return { ...state, browserUrl: action.url, browserTitle: action.title ?? null };
+    case 'CLOSE_BROWSER':
+      return { ...state, browserUrl: null, browserTitle: null };
+    case 'SAVE_MY_PROFILE': {
+      const exists = state.profilesDirectory.some((p) => p.id === action.profile.id);
+      const updatedDirectory = exists
+        ? state.profilesDirectory.map((p) => (p.id === action.profile.id ? action.profile : p))
+        : [action.profile, ...state.profilesDirectory];
+      return {
+        ...state,
+        currentProfile: action.profile,
+        profilesDirectory: updatedDirectory,
+        viewingProfileId: action.profile.id,
+      };
+    }
+    case 'OPEN_PROFILE': {
+      const targetName = (
+        action.fallbackProfile?.companyName ||
+        action.fallbackProfile?.name ||
+        ''
+      ).toLowerCase();
+      const existing = state.profilesDirectory.find(
+        (p) =>
+          (action.profileId && p.id === action.profileId) ||
+          (targetName &&
+            (p.name.toLowerCase() === targetName ||
+              (p.companyName && p.companyName.toLowerCase().includes(targetName)) ||
+              (targetName.includes(p.name.toLowerCase()))))
+      );
+      if (existing) {
+        return {
+          ...state,
+          activeModule: 'profile',
+          viewingProfileId: existing.id,
+          mobileSidebarOpen: false,
+        };
+      }
+      if (action.fallbackProfile) {
+        const created: OpportunityProfile = {
+          id: action.profileId || `prof-${Date.now()}`,
+          role: action.fallbackProfile.role || 'job_seeker',
+          name: action.fallbackProfile.name || 'PingFold Member',
+          companyName: action.fallbackProfile.companyName,
+          email: action.fallbackProfile.email || 'contact@pingfold.zm',
+          phone: action.fallbackProfile.phone,
+          tpin: action.fallbackProfile.tpin,
+          bio: action.fallbackProfile.bio,
+          location: action.fallbackProfile.location || 'Lusaka, Zambia',
+          certificateStatus: action.fallbackProfile.certificateStatus || 'none',
+          skills: action.fallbackProfile.skills || [],
+          stars: action.fallbackProfile.stars ?? 4.0,
+          reviewCount: action.fallbackProfile.reviewCount ?? 1,
+          badge: action.fallbackProfile.badge || 'rising_star',
+          coursesCompleted: action.fallbackProfile.coursesCompleted || [],
+          tagAlongOpen: action.fallbackProfile.tagAlongOpen ?? false,
+          createdAt: new Date(),
+        };
+        return {
+          ...state,
+          activeModule: 'profile',
+          viewingProfileId: created.id,
+          profilesDirectory: [created, ...state.profilesDirectory],
+          mobileSidebarOpen: false,
+        };
+      }
+      return {
+        ...state,
+        activeModule: 'profile',
+        viewingProfileId: state.currentProfile.id,
+        mobileSidebarOpen: false,
+      };
+    }
     case 'RESET_DEMO':
       return {
         ...initialState,
@@ -345,6 +436,8 @@ interface AppContextValue {
     demoRef?: string
   ) => void;
   navigateTo: (module: AppModule) => void;
+  openBrowser: (url: string, title?: string) => void;
+  openProfile: (profileId?: string, fallbackProfile?: Partial<OpportunityProfile>) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -390,8 +483,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     dispatch({ type: 'SET_MOBILE_SIDEBAR', open: false });
   }, []);
 
+  const openBrowser = useCallback((url: string, title?: string) => {
+    const normalized = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+    dispatch({ type: 'OPEN_BROWSER', url: normalized, title });
+  }, []);
+
+  const openProfile = useCallback((profileId?: string, fallbackProfile?: Partial<OpportunityProfile>) => {
+    dispatch({ type: 'OPEN_PROFILE', profileId, fallbackProfile });
+  }, []);
+
   return (
-    <AppContext.Provider value={{ state, dispatch, addMessage, addAuditEvent, navigateTo }}>
+    <AppContext.Provider value={{ state, dispatch, addMessage, addAuditEvent, navigateTo, openBrowser, openProfile }}>
       {children}
     </AppContext.Provider>
   );

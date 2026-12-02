@@ -14,6 +14,7 @@ import { SignUpModal } from '../components/SignUpModal';
 import { MicroCourseSheet } from '../components/MicroCourseSheet';
 import { PostServiceModal } from '../components/PostServiceModal';
 import { TagAlongModal } from '../components/TagAlongModal';
+import { LinkifiedText } from '../components/LinkifiedText';
 import type { ChatThread, ChatThreadCategory } from '../types';
 
 const CATEGORY_TABS: { id: 'all' | ChatThreadCategory; label: string }[] = [
@@ -64,7 +65,7 @@ function getTimeLabel(): string {
 }
 
 export function ChatPage() {
-  const { state, dispatch, navigateTo } = useApp();
+  const { state, dispatch, navigateTo, openBrowser } = useApp();
   const { chatThreads, activeChatThreadId } = state;
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -154,6 +155,7 @@ export function ChatPage() {
     if (act.type === 'navigate') navigateTo(act.module);
     else if (act.type === 'modal') setModalOpen(act.modal);
     else if (act.type === 'tab') navigateTo('home');
+    else if (act.type === 'browser') openBrowser(act.url, act.label);
   }
 
   const categoryIcon = (cat: ChatThreadCategory) => {
@@ -311,7 +313,7 @@ export function ChatPage() {
                     className={`chat-bubble-row ${msg.sender === 'me' ? 'chat-bubble-row--me' : 'chat-bubble-row--them'}`}
                   >
                     <div className={`chat-bubble ${msg.sender === 'me' ? 'chat-bubble--me' : 'chat-bubble--them'}`}>
-                      <p className="chat-bubble-text">{msg.text}</p>
+                      <p className="chat-bubble-text"><LinkifiedText text={msg.text} /></p>
                       <div className="chat-bubble-meta">
                         <span>{msg.timestamp}</span>
                         {msg.sender === 'me' && (
